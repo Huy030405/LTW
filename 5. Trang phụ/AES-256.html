@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bí mật thế kỷ</title>
+    <style>
+        body {
+            background-color: #f5f5f7; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            transition: all 0.3s ease;
+        }
+
+        #login-screen {
+            text-align: center;
+        }
+
+        h1 { font-size: 24px; margin-bottom: 20px; font-weight: 500; color: #1d1d1f; }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d2d2d7;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            text-align: center;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        input:focus { border-color: #0071e3; }
+
+        button {
+            margin-top: 15px;
+            padding: 10px 24px;
+            background-color: #0071e3;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        button:hover { background-color: #005bb5; }
+
+        #content-screen {
+            display: none; 
+            animation: fadeIn 0.8s ease;
+        }
+
+        .letter {
+            font-size: 16px;
+            line-height: 1.6;
+            white-space: pre-wrap; 
+            color: #1d1d1f;
+            text-align: justify;
+        }
+
+        .error { color: #ff3b30; font-size: 14px; margin-top: 10px; min-height: 20px;}
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container" id="main-box">
+    <div id="login-screen">
+        <h1>Your Birthday</h1>
+        <input type="text" id="pass" placeholder="dd/mm/yyyy" autocomplete="off">
+        <div class="error" id="error-msg"></div>
+        <button onclick="unlock()">Unlock</button>
+    </div>
+
+    <div id="content-screen">
+        <div class="letter" id="diary-content"></div>
+    </div>
+</div>
+
+<script>
+    const ENCRYPTED_DATA = "4231cd59ffc3d800bd5faaf6aec17b41e00982882944f90f1296643a9da61206beb3a73d9ddb180a35fb33cf1d3815194990f9da53c5dc870b3702f85a06110b4018745bc059781990576786bb0164cc01f7e6ee48ab4edcd3864054bcdb3515f049c6bc955d0f9be3348517cf0ecc21003d561a246fca87c7f12415073785b7080dae3fd24a0a1c1f294f595c770e38a0d423d0a86b8a298ae1d731c1bf0b574e4bdf8bdda2ea02eab5cf8b3cafa146ff50609fc603f7e934d3713ba6b7c4be6f3827374e8b26ea4b30ca903ffdb53d1480b6d360a3d5b077f92f722c1d697ad63fe0221490f3fb94642678e6e2785f0c839277fcefb759b25bbd6c92167dabcc3bce0974b0f5679fb1d8e68cc306bb64160684021202d22c45452ef2a4aacb3ebaff71342d4b89077dc44106037547d3a52327201d1e00a357cd96c71776806126ac27eca8003b09f544d097b4605c10847ec76b359fbf9dc6add7cb21262a74eaa2447208e4fd5d7ba6d3649809bac597856b2979d6382c1b0d0fe0d9406a8ac42454e50e4a4713a587f7b5515152a054279eb2d69538bf200037d7be4a5781d5f1d31be25268011cbab83f4295064937b3d0963880848f3d8cf1a84a1381e47cecf2c5ae817bd69fe0cb68b6138b340ceb64ddd57f90c2f184d2b99cbdea6957e616b6584cce08728dc0b3c7908cade0f0bc1d959d954bf1b942859bd531ea1383183a1764774153340ac64a8c5e01dbcd5913624390ea69a1e8a1497e278924d0cf82e9144e30abda7fa4e8bda8982f5b8f40c30ccfc052872dcc7a12f95eb2bff82945533a1daf8df18453c3176e30389e546acd0ef71c5088573698bde627fe70f7a15d1f85fc673fee92e5ca4b09fffefb855f6f704aac0fe8232abd9bc2f5fe9e983f886ad4155d5fa0076a0dc5acf8c296b7c5a39fb6da7bfd6502ec422ba18ef353e36b3df1525c33d171e6877fa2b9ca4fa02b196ac8352b815708c7f52359c583cd1a7099176c5c10356ecc944625f7d314cd285a0a83826b4c3beadaf8d25ff287797ae97b1d8d08d47b95049bf13afd1c9216c0be0bfe30abb0fd984bd397c2530ddea50c1b1f216958c420633c17dd6aa13b4585677e239676920d566ad01f8fd1914396d0b5578b4f46123e7fc3ca5cf0def858530857d0b189c84ab4b80853419a1af8b66a288df6a87d8b5cde35f0911f75d9d548715b30cad55c6ddb62f0996d8f7fc8e0873f077ebfa89a79095f808f66f15173cf9759c1ca99ce108a8aa52baafa4a6960dfcb8bde63e70f91c5cbf744cd159ed96fcbf5cc676ca228e18c920ace353164238a5b50df0ada90efa488ce8d520e43d5dc7551a00f58154ef49267e4d585816a302c51df00b0e8561fcb8c909fa00be108199024706484e1815969f28c744f5002703a29ec09f7f3e91b299c2c0cfde8f10a14025abe16bcef52a36403d0455796422361502a2475f643add875b17fc7d9bae156177921fa01001b1a261fac6007917b54cb1aaa3b63dfe5a1de1e97aab992ec7ed4790bf031274ce7e667abcfab9080c6d59de74a7820463280e2e3131e461f21279c4e7ab589a9c6cbd7194df86422b0928c1bde0f18234d6bd4a805836016ed930b6c38beae6e339faae9dd389cf83325f18aca7b8aac9ea158ab40ff539c34e47c1333368c9db4868d589bf3a594e6fc8e7da780769d01d773ed6c1e492ae1d7230dab918759d25102560a8d3e04888f42f1321dd6a60b1ca2729f5192e6e7b34604199c50a9834f9f619f8f3844bfbabb1ddf664a4cbca063c1d211b75b818517f627dcc17b1720b6ea60cda564733dfa9abcd9faf631e09fe32f1e166e67095a4f33b102632d7ace2b121ffdd657158fe7099bab17d325e697a0f91f6d21230798c703ae1b1f976c332f624cf0040988652973d82166b56178a352f69dd7b158f6e77e2f626ab002f4dca41bd04ebbd4940da5bab1952c5d35a1a7f6b47c2fe2127530029d71cdd2f1d13308fa2ff7680a4be05fd78a4c0ea2e6b0f03b0ec86e2911001e0aa97c39d381fe25d7b79167458c2b21e3d6f3cde22fd98e218dabf48ff5634e0420c727c61f6c272e0a66beb1cd6f8c5fad7f236e6d15b29f91d90788a14bb8554aa0004f773b4faeb3d0b8a36762df6429e7768af303f0256442a3951f016e1f8d235e77f71e2f87217a6806ff5fc7c09766ab4e1e9a123e6f692cfbdad49b807216b7e700d50d9e92c62f3f7a7d364657b37a7da031ecb36ffe871a27c71461e82e653ec5a1bd2eae448effea9a2f81e0b489ef25b8f36c80c637972bd2397f665975b3349bf1f737c01e7e762429deb5da192aa4c8eec4fa0284f0253a4d13c5b394e40c5f8ccb5e54ae0e4e8614b7e0fd81626428578f4405029d5bdb03a98324a2df030cee92dda347d0765fac8b253b3c40534ce2b83011576ddd173abf274f4094574d6bda974539fc94c617daaad348cf5ae298bf4897d04e54bc7a7ff120502b2ac67c78c206550b2dc5e88167478b5c9f055c7ac6c308f033aaf0730a8f55f4d92eef7749a5aa83656c8e8610aea31d97a3e055d8b53ca44fcb01c4ad0d1ff4a742ad22453981f4536a79801d9380fb9fae206edcf2f89406e12242f463204e84088a9a90f3b0c34ff507458730c942119caeb0b3359240fee329b3d0bbd0a5e92e49927cc3eea1facd8d3ca7b8568ff60e689f050807fd112fb382f10585d19ef87272f5218994197d2af4415d69cbe338aa0022f3840d45c01e0221bc71fb37e234d02a8a232d58a03198a08318ae1db8788b525e988c13693be1199e42493a9da06b019a36c31ce38f50973b3401097d48d87dd425c528094a99f1069deb5880804b5c4b660887860d3d78afd1098f94618f4774035fb410e12f3ec5a246a674b1a883da66172614feb7610f6c42e8de675e3881a2c96d8715c6393c6f574d8e3495905a2d87d2b4cf41f2c822418a84c82529491515aee718beb613bce08ebce3d5b03edde0c41cf279d59ecc29d082133d1b9094011fd29709a89ab74bedf6b95b9b985c809be06181bbc0be742bf197ab03c94b1a068bcd9ee12fd2047e06a6a0efdd56b8d1309fcbf780686793f1bfa6b2754366a8d317fc998eace6aeda28bb2dedda7f85ad85918b5e851f1f52a3915366cc9c00bc8d402760fc4f6d0e3b9e53369848a95caf72f7d358a2888a10e20376f21372b93ba44254c2759f54ac97115a09a6f7f2d44a81b300c8bbf1dcbe46bb007359418a6e8075e421e3a27d2213faf28b48792402f2";
+
+    async function unlock() {
+        const password = document.getElementById("pass").value.trim();
+        const errorMsg = document.getElementById("error-msg");
+
+        if (!password) {
+            errorMsg.innerText = "Please enter your birthday.";
+            return;
+        }
+
+        try {
+            const enc = new TextEncoder();
+            const keyMaterial = await crypto.subtle.importKey("raw", enc.encode(password), {name: "PBKDF2"}, false, ["deriveKey"]);
+            const key = await crypto.subtle.deriveKey(
+                { "name": "PBKDF2", salt: enc.encode("MuoiMacDinhCuaYuri"), iterations: 100000, hash: "SHA-256" },
+                keyMaterial, { "name": "AES-GCM", "length": 256 }, true, [ "decrypt" ]
+            );
+
+            const hexToBuff = (hex) => new Uint8Array(hex.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
+            const raw = ENCRYPTED_DATA;
+            const iv = hexToBuff(raw.slice(0, 24));
+            const data = hexToBuff(raw.slice(24));
+
+            const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, data);
+            const decoded = new TextDecoder().decode(decrypted);
+
+            if (decoded.startsWith("VALID:")) {
+                document.getElementById("login-screen").style.display = "none";
+                document.getElementById("content-screen").style.display = "block";
+                document.getElementById("diary-content").innerText = decoded.substring(6);
+            } else {
+                throw new Error("Wrong key");
+            }
+
+        } catch (e) {
+            console.error(e);
+            errorMsg.innerText = "not you lol";
+            const box = document.getElementById("main-box");
+            box.style.transform = "translateX(5px)";
+            setTimeout(() => box.style.transform = "translateX(-5px)", 50);
+            setTimeout(() => box.style.transform = "translateX(0)", 100);
+        }
+    }
+
+    document.getElementById("pass").addEventListener("keypress", function(event) {
+        if (event.key === "Enter") unlock();
+    });
+</script>
+
+</body>
+</html>

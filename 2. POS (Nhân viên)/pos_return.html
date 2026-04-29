@@ -1,0 +1,249 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Xử lý Đổi trả - POS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="../backend/assets/api.js"></script>
+</head>
+<body class="bg-[#1e1e1e] text-gray-200 h-screen font-sans p-6">
+<div class="max-w-4xl mx-auto bg-[#2c2c2c] rounded-lg shadow-xl overflow-hidden border border-gray-700">
+        <div class="bg-black p-4 flex justify-between items-center border-b border-gray-700">
+            <h2 class="font-bold text-lg text-red-500"><i class="fas fa-undo-alt mr-2"></i> Yêu cầu Đổi trả / Bảo hành</h2>
+            <a href="pos_main.html" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></a>
+        </div>
+
+        <div id="errorMsg" class="hidden bg-red-600 text-white text-sm p-3 text-center"></div>
+
+        <div class="p-6 grid grid-cols-2 gap-8">
+            <div>
+                <label class="block text-sm font-bold text-gray-400 mb-2">Tìm hóa đơn gốc</label>
+                <div class="flex gap-2 mb-4">
+                    <input id="searchInput" type="text" placeholder="Nhập mã HĐ hoặc IMEI..." class="flex-1 bg-[#111] border border-gray-600 rounded p-2 text-white">
+                    <button id="btnSearch" class="bg-gray-600 px-4 rounded text-white font-bold">Tìm</button>
+                </div>
+
+                <div id="orderInfo" class="bg-[#111] p-4 rounded border border-gray-700">
+                    <div class="text-sm text-gray-500 italic text-center py-4">Nhập mã đơn hàng để tìm kiếm</div>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold text-gray-400 mb-2">Lý do trả hàng</label>
+                <select id="returnReason" class="w-full bg-[#111] border border-gray-600 rounded p-2 text-white mb-4">
+                    <option value="defect">Sản phẩm lỗi kỹ thuật (Trong 30 ngày)</option>
+                    <option value="change_mind">Khách đổi ý (Thu phí 20%)</option>
+                </select>
+
+                <div id="loyaltyInfo" class="bg-red-900/20 border border-red-800 p-4 rounded mb-4 hidden">
+                    <h3 class="font-bold text-red-500 text-sm mb-2"><i class="fas fa-exclamation-circle"></i> Xử lý điểm thưởng</h3>
+                    <div class="flex justify-between text-xs text-gray-300">
+                        <span>Điểm đã tích từ đơn này:</span>
+                        <span id="earnedPoints" class="font-bold">+0 điểm</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-red-400 mt-1">
+                        <span>Sẽ thu hồi từ ví khách:</span>
+                        <span id="revokePoints" class="font-bold">-0 điểm</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-green-300 mt-1">
+                        <span>Điểm đã dùng trong đơn:</span>
+                        <span id="redeemedPoints" class="font-bold">0 điểm</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-green-300 mt-1">
+                        <span>Điểm được hoàn lại:</span>
+                        <span id="refundRedeemedPoints" class="font-bold">0 điểm</span>
+                    </div>
+                    <div id="policyNote" class="text-[11px] text-gray-400 mt-2">Lưu ý: Đơn lỗi kỹ thuật sẽ hoàn điểm đã dùng, đơn đổi ý không hoàn điểm đã dùng.</div>
+                </div>
+
+                <div class="flex justify-between text-lg font-bold mb-4">
+                    <span>Hoàn tiền khách:</span>
+                    <span id="refundAmount" class="text-[#ffd400]">0₫</span>
+                </div>
+
+                <button id="btnConfirmReturn" disabled class="w-full bg-red-600 text-white font-bold py-3 rounded uppercase hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                    Xác nhận Trả hàng
+                </button>
+            </div>
+        </div>
+
+        <div class="border-t border-gray-700 p-6">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold text-gray-300 uppercase">Lịch sử đổi trả gần đây</h3>
+                <button id="btnRefreshReturns" class="text-xs px-3 py-1 rounded bg-gray-700 hover:bg-gray-600">Làm mới</button>
+            </div>
+            <div id="returnsList" class="bg-[#111] border border-gray-700 rounded p-3 text-sm text-gray-300">
+                Đang tải dữ liệu đổi trả...
+            </div>
+        </div>
+    </div>
+
+<script>
+let currentOrder = null;
+
+function fmtDate(v) {
+    if (!v) return '-';
+    const d = new Date(v);
+    if (Number.isNaN(d.getTime())) return v;
+    const p = n => String(n).padStart(2, '0');
+    return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function extractReturnNote(notes) {
+    const lines = String(notes || '').split('\n').map(s => s.trim()).filter(Boolean);
+    for (let i = lines.length - 1; i >= 0; i--) {
+        if (lines[i].includes('POS trả hàng')) return lines[i];
+    }
+    return lines.length ? lines[lines.length - 1] : '';
+}
+
+function renderReturnHistory(orders) {
+    const box = document.getElementById('returnsList');
+    if (!orders || !orders.length) {
+        box.innerHTML = '<div class="text-gray-500 text-center py-3">Chưa có lịch sử đổi trả</div>';
+        return;
+    }
+
+    box.innerHTML = orders.map(o => `
+        <div class="border-b border-gray-800 py-2 last:border-b-0">
+            <div class="flex items-center justify-between gap-2">
+                <div class="font-bold text-yellow-400">${o.order_number || ('#' + o.id)}</div>
+                <div class="text-xs text-gray-500">${fmtDate(o.updated_at || o.order_date)}</div>
+            </div>
+            <div class="text-xs text-gray-400 mt-1">${o.customer_name || 'N/A'} • ${formatMoney(o.total_amount || 0)}</div>
+            <div class="text-xs text-red-300 mt-1">${extractReturnNote(o.notes) || 'Đã đổi/trả thành công'}</div>
+        </div>
+    `).join('');
+}
+
+async function loadRecentReturns() {
+    const box = document.getElementById('returnsList');
+    box.innerHTML = '<div class="text-gray-500 text-center py-3"><i class="fas fa-spinner fa-spin"></i> Đang tải...</div>';
+    try {
+        const res = await POS.returnSearch('');
+        if (!res.success) {
+            box.innerHTML = `<div class="text-red-400 text-center py-3">${res.message || 'Không tải được lịch sử đổi trả'}</div>`;
+            return;
+        }
+        const orders = res?.data?.orders || [];
+        renderReturnHistory(orders);
+    } catch (e) {
+        box.innerHTML = '<div class="text-red-400 text-center py-3">Không tải được lịch sử đổi trả</div>';
+    }
+}
+
+async function searchOrder() {
+    const raw = document.getElementById('searchInput').value.trim();
+    if (!raw) return;
+    const keyword = raw.replace(/\s+/g, '').replace(/^#+/, '#');
+
+    try {
+        const res = await POS.returnSearch(keyword);
+        if (!res.success) {
+            document.getElementById('orderInfo').innerHTML = `<div class="text-sm text-red-400 text-center py-4">${res.message || 'Không thể tra cứu hóa đơn'}</div>`;
+            currentOrder = null;
+            document.getElementById('btnConfirmReturn').disabled = true;
+            document.getElementById('loyaltyInfo').classList.add('hidden');
+            return;
+        }
+        const orders = res?.data?.orders || [];
+        if (!orders.length) {
+            document.getElementById('orderInfo').innerHTML = '<div class="text-sm text-red-400 text-center py-4">Không tìm thấy đơn hàng đủ điều kiện đổi trả</div>';
+            currentOrder = null;
+            document.getElementById('btnConfirmReturn').disabled = true;
+            document.getElementById('loyaltyInfo').classList.add('hidden');
+            return;
+        }
+
+        currentOrder = orders[0];
+        const items = currentOrder.items ? currentOrder.items.map(i => i.product_name).join(', ') : '';
+        document.getElementById('orderInfo').innerHTML = `
+            <div class="text-sm font-bold mb-2">Thông tin hóa đơn ${currentOrder.order_number || ('#' + currentOrder.id)}</div>
+            <div class="text-xs text-gray-400 space-y-1">
+                <p>Nguồn đơn: ${(currentOrder.order_source || 'web').toUpperCase()}</p>
+                <p>Khách hàng: ${currentOrder.customer_name || 'N/A'}</p>
+                <p>Ngày mua: ${fmtDate(currentOrder.order_date || currentOrder.created_at || '')}</p>
+                <p>Tổng tiền: ${formatMoney(currentOrder.total_amount || 0)}</p>
+                ${items ? `<p>Sản phẩm: ${items}</p>` : ''}
+            </div>`;
+
+        const earned = currentOrder.points_earned || 0;
+        const redeemed = currentOrder.points_redeemed || 0;
+        document.getElementById('earnedPoints').textContent = '+' + formatPoints(earned) + ' điểm';
+        document.getElementById('revokePoints').textContent = '-' + formatPoints(earned) + ' điểm';
+        document.getElementById('redeemedPoints').textContent = formatPoints(redeemed) + ' điểm';
+        document.getElementById('loyaltyInfo').classList.remove('hidden');
+        updateRefund();
+        document.getElementById('btnConfirmReturn').disabled = false;
+    } catch (e) {
+        document.getElementById('orderInfo').innerHTML = '<div class="text-sm text-red-400 text-center py-4">Lỗi tìm kiếm</div>';
+    }
+}
+
+document.getElementById('btnSearch').addEventListener('click', searchOrder);
+document.getElementById('searchInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') searchOrder();
+});
+
+document.getElementById('returnReason').addEventListener('change', updateRefund);
+document.getElementById('btnRefreshReturns').addEventListener('click', loadRecentReturns);
+
+function updateRefund() {
+    if (!currentOrder) return;
+    const total = currentOrder.total_amount || 0;
+    const redeemed = currentOrder.points_redeemed || 0;
+    const reason = document.getElementById('returnReason').value;
+    const refund = reason === 'change_mind' ? Math.round(total * 0.8) : total;
+    const refundRedeemed = reason === 'defect' ? redeemed : 0;
+    document.getElementById('refundAmount').textContent = formatMoney(refund);
+    document.getElementById('refundRedeemedPoints').textContent = formatPoints(refundRedeemed) + ' điểm';
+    document.getElementById('policyNote').textContent = reason === 'defect'
+        ? 'Lưu ý: Đơn lỗi kỹ thuật sẽ hoàn điểm đã dùng và thu hồi điểm tích từ đơn này.'
+        : 'Lưu ý: Đơn đổi ý sẽ không hoàn điểm đã dùng, và vẫn thu hồi điểm tích từ đơn này.';
+}
+
+document.getElementById('btnConfirmReturn').addEventListener('click', async () => {
+    if (!currentOrder) return;
+    const btn = document.getElementById('btnConfirmReturn');
+    btn.disabled = true;
+    btn.textContent = 'Đang xử lý...';
+    try {
+        const reason = document.getElementById('returnReason').value;
+        const res = await POS.processReturn({
+            id: currentOrder.id,
+            reason: reason
+        });
+        if (res.success) {
+            const refund = res.data && res.data.refund_amount ? formatMoney(res.data.refund_amount) : '';
+            const refundedPoints = Number(res?.data?.redeemed_points_refunded || 0);
+            const refundedPointsText = refundedPoints > 0 ? (' - Hoàn điểm ' + formatPoints(refundedPoints)) : '';
+            showToast('Đã tạo phiếu trả hàng thành công' + (refund ? ' - Hoàn ' + refund : '') + refundedPointsText + '!');
+            currentOrder = null;
+            document.getElementById('btnConfirmReturn').disabled = true;
+            document.getElementById('btnConfirmReturn').textContent = 'XÁC NHẬN TRẢ HÀNG';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('orderInfo').innerHTML = '<div class="text-sm text-gray-500 italic text-center py-4">Nhập mã đơn hàng để tìm kiếm</div>';
+            document.getElementById('loyaltyInfo').classList.add('hidden');
+            document.getElementById('refundAmount').textContent = '0₫';
+            await loadRecentReturns();
+        } else {
+            document.getElementById('errorMsg').textContent = res.message || 'Lỗi xử lý trả hàng';
+            document.getElementById('errorMsg').classList.remove('hidden');
+            btn.disabled = false;
+            btn.textContent = 'XÁC NHẬN TRẢ HÀNG';
+        }
+    } catch (e) {
+        document.getElementById('errorMsg').textContent = 'Lỗi kết nối server';
+        document.getElementById('errorMsg').classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = 'XÁC NHẬN TRẢ HÀNG';
+    }
+});
+
+loadRecentReturns();
+</script>
+</body>
+</html>
+
+

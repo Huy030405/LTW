@@ -1,0 +1,94 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Thông báo - TGDĐ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50 font-sans text-gray-800">
+    <a id="section1PortalBtn" href="/Demo-main/5. Trang phụ/index.html" style="position:fixed;right:14px;bottom:14px;z-index:9999;padding:9px 12px;background:#111;color:#ffd400;border:1px solid #ffd400;border-radius:10px;font:700 12px/1 Arial,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);">Trang phụ</a>
+<header class="bg-[#ffd400]">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center gap-6">
+            <a href="home.html" class="flex items-center gap-3"><div class="font-bold">MWG</div><div class="font-semibold">Thegioididong</div></a>
+            <div class="flex-1"><div class="max-w-2xl mx-auto"><input placeholder="Tìm sản phẩm..." class="w-full rounded-full px-4 py-2 border"/></div></div>
+            <nav class="flex items-center gap-6"><a href="cart.html">Giỏ hàng</a><a href="profile_dashboard.html" id="headerName">...</a></nav>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-6 py-12 grid grid-cols-4 gap-6">
+        <aside class="col-span-1 bg-white rounded-xl shadow p-6">
+            <div class="flex flex-col items-center text-center mb-6">
+                <div id="sideAvatar" class="w-20 h-20 bg-gray-200 rounded-full flex items-center justify-center text-2xl font-bold text-gray-500 overflow-hidden mb-3">?</div>
+                <div class="font-bold" id="sideName">...</div>
+                <div class="text-sm text-yellow-600 font-bold" id="sideTier">...</div>
+                <div class="text-sm text-gray-500 mt-2" id="sidePoints">...</div>
+            </div>
+            <nav class="space-y-2 text-sm">
+                <a href="profile_dashboard.html" class="block p-3 rounded hover:bg-gray-50">Tổng quan</a>
+                <a href="profile_info.html" class="block p-3 rounded hover:bg-gray-50">Thông tin cá nhân</a>
+                <a href="profile_history.html" class="block p-3 rounded hover:bg-gray-50">Lịch sử đơn hàng</a>
+                <a href="profile_wallet.html" class="block p-3 rounded hover:bg-gray-50">Ví điểm</a>
+                <a href="profile_vouchers.html" class="block p-3 rounded hover:bg-gray-50">Voucher</a>
+                <a href="profile_address.html" class="block p-3 rounded hover:bg-gray-50">Địa chỉ</a>
+            </nav>
+        </aside>
+
+        <section class="col-span-3">
+            <h1 class="text-2xl font-bold mb-6">Thông báo</h1>
+            <div id="notifList" class="space-y-4">
+                <div class="text-center text-gray-400 py-8"><i class="fas fa-spinner fa-spin"></i> Đang tải...</div>
+            </div>
+        </section>
+    </main>
+    <script src="/Demo-main/backend/assets/api.js"></script>
+    <script>
+    (async function() {
+        // Load user info for sidebar + header
+        try {
+            const me = await apiCall('/auth/me.php?role=customer');
+            if (me.success) {
+                const u = me.data;
+                document.getElementById('headerName').textContent = u.full_name;
+                document.getElementById('sideName').textContent = u.full_name;
+                document.getElementById('sideTier').textContent = (u.tier_name || 'Member') + ' Member';
+                document.getElementById('sidePoints').textContent = formatPoints(u.available_points || 0) + ' điểm';
+                setAvatar(document.getElementById('sideAvatar'), u.avatar, u.full_name);
+            }
+        } catch(e) {}
+        // Load notifications
+        try {
+            const res = await Notifications.list();
+            const list = document.getElementById('notifList');
+            if (res.success && res.data.notifications && res.data.notifications.length) {
+                list.innerHTML = res.data.notifications.map(n => {
+                    const date = new Date(n.created_at).toLocaleString('vi-VN');
+                    const iconMap = {loyalty:'fas fa-crown',order:'fas fa-shopping-bag',system:'fas fa-info',promotion:'fas fa-gift'};
+                    const colorMap = {loyalty:'yellow',order:'green',system:'blue',promotion:'red'};
+                    const icon = iconMap[n.type] || 'fas fa-bell';
+                    const color = colorMap[n.type] || 'gray';
+                    return `<div class="bg-white p-4 rounded shadow flex gap-4 ${n.is_read ? 'opacity-60' : 'border-l-4 border-${color}-500'}" onclick="markRead(${n.id})" style="cursor:pointer">
+                        <div class="w-12 h-12 rounded-full bg-${color}-100 flex items-center justify-center text-${color}-600"><i class="${icon}"></i></div>
+                        <div>
+                            <div class="font-bold">${n.title}</div>
+                            <div class="text-sm text-gray-600">${n.message}</div>
+                            <div class="text-xs text-gray-400 mt-1">${date}</div>
+                        </div>
+                    </div>`;
+                }).join('');
+            } else { list.innerHTML = '<div class="text-center text-gray-400 py-8">Không có thông báo</div>'; }
+        } catch(e) { document.getElementById('notifList').innerHTML = '<div class="text-center text-red-400">Lỗi tải thông báo</div>'; }
+    })();
+    async function markRead(id) {
+        try { await Notifications.markRead(id); } catch(e) {}
+    }
+    </script>
+</body>
+</html>
+
+
+
+
+
+

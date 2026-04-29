@@ -1,0 +1,210 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Đăng nhập - TGDĐ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <style> :root{--tgdd-yellow:#ffd400} </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800">
+    <a id="section1PortalBtn" href="/Demo-main/5. Trang phụ/index.html" style="position:fixed;right:14px;bottom:14px;z-index:9999;padding:9px 12px;background:#111;color:#ffd400;border:1px solid #ffd400;border-radius:10px;font:700 12px/1 Arial,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);">Trang phụ</a>
+<header class="bg-[var(--tgdd-yellow)]">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+            <a href="home.html" class="flex items-center gap-3">
+                <div class="font-bold text-black text-xl">MWG</div>
+                <div class="text-black/80 font-semibold">Thegioididong</div>
+            </a>
+            <div class="flex items-center gap-6">
+                <a href="register.html" class="text-black/90 flex items-center gap-2 font-bold hover:underline">
+                    <i class="fas fa-user-plus"></i> Đăng ký
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-6 py-20">
+        <div class="bg-white rounded-xl shadow-lg p-10 mx-auto max-w-md border border-gray-100">
+            <h1 class="text-2xl font-bold mb-6 text-center">Đăng nhập</h1>
+            
+            <form id="loginForm" onsubmit="return false;">
+                <div class="space-y-4">
+                    <div id="loginError" class="hidden bg-red-50 border border-red-200 text-red-600 text-sm p-3 rounded-lg"></div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-600 mb-1">Số điện thoại / Email</label>
+                        <input type="text" id="loginPhone" class="w-full border rounded-lg px-4 py-3 outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 transition" placeholder="Nhập số điện thoại..." />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-600 mb-1">Mật khẩu</label>
+                        <input type="password" id="loginPassword" class="w-full border rounded-lg px-4 py-3 outline-none focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 transition" placeholder="Nhập mật khẩu..." />
+                    </div>
+                    
+                    <div class="flex justify-between items-center text-sm">
+                        <label class="flex items-center gap-2 text-gray-600 cursor-pointer">
+                            <input type="checkbox" class="rounded text-yellow-500 focus:ring-yellow-400"> Ghi nhớ tôi
+                        </label>
+                        <a href="forgot_password.html" class="text-blue-600 hover:underline">Quên mật khẩu?</a>
+                    </div>
+
+                    <button type="submit" id="loginBtn" class="w-full bg-black text-[#ffd400] font-bold py-3 rounded-lg hover:bg-gray-800 transition shadow-lg shadow-yellow-500/20">
+                        ĐĂNG NHẬP
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-8">
+                <div class="relative">
+                    <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-gray-200"></div></div>
+                    <div class="relative flex justify-center text-sm"><span class="px-2 bg-white text-gray-500">Hoặc đăng nhập bằng</span></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 mt-4">
+                    <button id="googleBtn" onclick="loginWithGoogle()" class="flex items-center justify-center gap-2 border py-2.5 rounded-lg hover:bg-gray-50 transition">
+                        <img src="https://www.svgrepo.com/show/475656/google-color.svg" class="w-5 h-5"> Google
+                    </button>
+                    <button id="fbBtn" onclick="loginWithFacebook()" class="flex items-center justify-center gap-2 border py-2.5 rounded-lg hover:bg-gray-50 transition">
+                        <img src="https://www.svgrepo.com/show/475647/facebook-color.svg" class="w-5 h-5"> Facebook
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-6 text-center text-sm text-gray-600">
+                Bạn chưa có tài khoản? <a href="register.html" class="text-blue-600 font-bold hover:underline">Đăng ký ngay</a>
+            </div>
+        </div>
+    </main>
+    <script src="/Demo-main/backend/assets/api.js"></script>
+    <script>
+    // ==========================================
+    // CONFIG - Thay bằng credentials thật của bạn
+    // ==========================================
+    const GOOGLE_CLIENT_ID = '387138402103-je6cb57goakioq5c1eiuou9k889il9g6.apps.googleusercontent.com';
+    const FACEBOOK_APP_ID = '940135635607504';
+
+    // ==========================================
+    // ĐĂNG NHẬP THƯỜNG
+    // ==========================================
+    document.getElementById('loginForm').addEventListener('submit', async function() {
+        const phone = document.getElementById('loginPhone').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        const btn = document.getElementById('loginBtn');
+        const errDiv = document.getElementById('loginError');
+        errDiv.classList.add('hidden');
+        if (!phone || !password) { errDiv.textContent = 'Vui lòng nhập đầy đủ thông tin'; errDiv.classList.remove('hidden'); return; }
+        btn.disabled = true; btn.textContent = 'Đang đăng nhập...';
+        try {
+            const res = await Auth.login(phone, password);
+            if (res.success) {
+                redirectByRole(res.data.user.role);
+            } else { errDiv.textContent = res.message || 'Đăng nhập thất bại'; errDiv.classList.remove('hidden'); }
+        } catch(e) { errDiv.textContent = 'Lỗi kết nối server'; errDiv.classList.remove('hidden'); }
+        btn.disabled = false; btn.textContent = 'ĐĂNG NHẬP';
+    });
+
+    function redirectByRole(role) {
+        if (role === 'admin') window.location.href = '../3. Admin (Quản trị)/admin_dashboard.html';
+        else if (role === 'employee') window.location.href = '../2. POS (Nhân viên)/pos_main.html';
+        else if (role === 'warehouse') window.location.href = '../4. Kho Đối tác/stock_dashboard.html';
+        else window.location.href = 'home.html';
+    }
+
+    // ==========================================
+    // XỬ LÝ SOCIAL LOGIN RESPONSE
+    // ==========================================
+    async function handleSocialLogin(provider, token) {
+        const errDiv = document.getElementById('loginError');
+        errDiv.classList.add('hidden');
+        try {
+            const res = await Auth.socialLogin(provider, token);
+            if (res.success) {
+                redirectByRole(res.data.user.role);
+            } else {
+                errDiv.textContent = res.message || 'Đăng nhập bằng ' + provider + ' thất bại';
+                errDiv.classList.remove('hidden');
+            }
+        } catch(e) {
+            errDiv.textContent = 'Lỗi kết nối server';
+            errDiv.classList.remove('hidden');
+        }
+    }
+
+    // ==========================================
+    // GOOGLE LOGIN — dùng popup OAuth
+    // ==========================================
+    let googleClient = null;
+    function initGoogleClient() {
+        if (typeof google === 'undefined' || !google.accounts) return;
+        googleClient = google.accounts.oauth2.initTokenClient({
+            client_id: GOOGLE_CLIENT_ID,
+            scope: 'openid email profile',
+            callback: async function(tokenResponse) {
+                if (tokenResponse.access_token) {
+                    // Dùng access_token để lấy user info, rồi gửi id_token
+                    // Hoặc dùng initCodeClient. Ở đây ta lấy user info trực tiếp
+                    try {
+                        const resp = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                            headers: { 'Authorization': 'Bearer ' + tokenResponse.access_token }
+                        });
+                        const profile = await resp.json();
+                        // Gửi access_token lên backend
+                        handleSocialLogin('google', tokenResponse.access_token);
+                    } catch(e) {
+                        document.getElementById('loginError').textContent = 'Lỗi lấy thông tin Google';
+                        document.getElementById('loginError').classList.remove('hidden');
+                    }
+                }
+            }
+        });
+    }
+    // Init khi SDK load xong
+    window.addEventListener('load', function() { setTimeout(initGoogleClient, 500); });
+
+    function loginWithGoogle() {
+        if (GOOGLE_CLIENT_ID.includes('YOUR_')) {
+            alert('Chưa cấu hình Google Client ID.');
+            return;
+        }
+        if (!googleClient) initGoogleClient();
+        if (googleClient) {
+            googleClient.requestAccessToken();
+        } else {
+            alert('Google SDK chưa tải xong. Vui lòng thử lại.');
+        }
+    }
+
+    // ==========================================
+    // FACEBOOK LOGIN
+    // ==========================================
+    // Load Facebook SDK
+    window.fbAsyncInit = function() {
+        if (FACEBOOK_APP_ID.includes('YOUR_')) return;
+        FB.init({ appId: FACEBOOK_APP_ID, cookie: true, xfbml: true, version: 'v21.0' });
+    };
+    (function(d, s, id) {
+        var js, fjs = d.getElementsByTagName(s)[0];
+        if (d.getElementById(id)) return;
+        js = d.createElement(s); js.id = id; js.async = true;
+        js.src = "https://connect.facebook.net/vi_VN/sdk.js";
+        fjs.parentNode.insertBefore(js, fjs);
+    }(document, 'script', 'facebook-jssdk'));
+
+    function loginWithFacebook() {
+        if (FACEBOOK_APP_ID.includes('YOUR_')) {
+            alert('Chưa cấu hình Facebook App ID.\n\nVui lòng:\n1. Vào https://developers.facebook.com/apps/\n2. Tạo App và lấy App ID + App Secret\n3. Thay FACEBOOK_APP_ID trong login.html và backend/config/oauth_config.php');
+            return;
+        }
+        FB.login(function(response) {
+            if (response.authResponse && response.authResponse.accessToken) {
+                handleSocialLogin('facebook', response.authResponse.accessToken);
+            }
+        }, { scope: 'public_profile' });
+    }
+    </script>
+</body>
+</html>
+
+
+
+

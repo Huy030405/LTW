@@ -1,0 +1,72 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Sổ địa chỉ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>.tgdd-header { background-color: #ffd400; }</style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <a id="section1PortalBtn" href="/Demo-main/5. Trang phụ/index.html" style="position:fixed;right:14px;bottom:14px;z-index:9999;padding:9px 12px;background:#111;color:#ffd400;border:1px solid #ffd400;border-radius:10px;font:700 12px/1 Arial,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);">Trang phụ</a>
+<header class="tgdd-header h-[60px] flex items-center shadow-md">
+        <div class="container mx-auto max-w-4xl px-4 flex items-center justify-between">
+            <a href="home.html" class="font-bold text-lg"><span class="bg-black text-[#ffd400] p-1 rounded">MWG</span> Thegioididong</a>
+            <span class="font-bold">Sổ địa chỉ</span>
+            <a href="profile_dashboard.html" class="text-sm font-bold"><i class="fas fa-user"></i> Hồ sơ</a>
+        </div>
+    </header>
+    <div class="container mx-auto max-w-4xl mt-6 p-4">
+        <div class="bg-white p-6 rounded shadow-sm">
+            <h1 class="font-bold mb-4">Địa chỉ của tôi</h1>
+            <div id="addressList"><div class="text-center text-gray-400 py-4">Đang tải...</div></div>
+            <button onclick="addAddress()" class="border border-dashed w-full py-3 text-gray-500 hover:bg-gray-50 mt-4">+ Thêm địa chỉ mới</button>
+        </div>
+    </div>
+    <script src="/Demo-main/backend/assets/api.js"></script>
+    <script>
+    async function loadAddresses() {
+        try {
+            const res = await Profile.addresses();
+            const list = document.getElementById('addressList');
+            const addresses = res.success ? (Array.isArray(res.data) ? res.data : res.data.addresses || []) : [];
+            if (addresses.length) {
+                list.innerHTML = addresses.map(a => `
+                    <div class="border p-4 rounded mb-4 relative">
+                        ${a.is_default ? '<span class="bg-red-500 text-white text-[10px] px-2 py-0.5 rounded absolute top-2 right-2">Mặc định</span>' : ''}
+                        <div class="font-bold">${a.full_name} <span class="font-normal text-gray-500">| ${a.phone}</span></div>
+                        <div class="text-sm text-gray-600 mt-1">${a.address_detail}${a.ward ? ', ' + a.ward : ''}${a.district ? ', ' + a.district : ''}${a.province ? ', ' + a.province : ''}</div>
+                        <div class="mt-2 flex gap-4 text-sm">
+                            <span class="text-blue-600 cursor-pointer" onclick="deleteAddr(${a.id})">Xóa</span>
+                        </div>
+                    </div>`).join('');
+            } else { list.innerHTML = '<div class="text-center text-gray-400 py-4">Chưa có địa chỉ</div>'; }
+        } catch(e) {}
+    }
+    async function addAddress() {
+        const name = prompt('Tên người nhận:');
+        const phone = prompt('SĐT:');
+        const addr = prompt('Địa chỉ chi tiết (số nhà, đường):');
+        const ward = prompt('Phường/Xã:');
+        const district = prompt('Quận/Huyện:');
+        const province = prompt('Tỉnh/TP:');
+        if (name && phone && addr) {
+            const res = await Profile.addAddress({ full_name: name, phone: phone, address_detail: addr, ward: ward || '', district: district || '', province: province || '' });
+            if (res.success) loadAddresses();
+            else alert(res.message || 'Lỗi');
+        }
+    }
+    async function deleteAddr(id) {
+        if (confirm('Xóa địa chỉ này?')) {
+            await Profile.deleteAddress(id);
+            loadAddresses();
+        }
+    }
+    loadAddresses();
+    </script>
+</body>
+</html>
+
+
+
+

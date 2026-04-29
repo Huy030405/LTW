@@ -1,0 +1,240 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Chi tiết Hội viên - MWG Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="../backend/assets/api.js"></script>
+    <script src="../backend/assets/admin-guard.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>/* small fix for table overflow */ .table-wrap{overflow:auto}</style>
+</head>
+<body class="bg-gray-100 font-sans">
+<div class="flex h-screen overflow-hidden">
+        <aside class="w-64 bg-[#202124] text-white flex flex-col shrink-0">
+            <div class="h-16 flex items-center justify-center font-bold text-[#ffd400] text-xl border-b border-gray-700">
+                MWG ADMIN
+            </div>
+            <nav class="flex-1 py-4 space-y-1 overflow-y-auto">
+                <a href="admin_dashboard.html" class="nav-link flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-chart-pie w-6"></i> Dashboard
+                </a>
+                
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Quản lý</div>
+                <a href="admin_users.html" class="flex items-center px-6 py-3 bg-[#ffd400]/10 text-[#ffd400] border-l-4 border-[#ffd400]">
+                    <i class="fas fa-users w-6"></i> Khách hàng
+                </a>
+                <a href="admin_orders.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-shopping-cart w-6"></i> Đơn hàng
+                </a>
+                <a href="admin_products.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-mobile-alt w-6"></i> Sản phẩm
+                </a>
+                <a href="admin_vouchers.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-ticket-alt w-6"></i> Voucher
+                </a>
+
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Cấu hình Loyalty</div>
+                <a href="admin_config_rate.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-percentage w-6"></i> Tỷ lệ tích điểm
+                </a>
+                <a href="admin_config_tier.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-crown w-6"></i> Hạng thành viên
+                </a>
+
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Báo cáo</div>
+                <a href="admin_report_loyalty.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-chart-line w-6"></i> Hiệu quả Loyalty
+                </a>
+                <a href="admin_report_revenue.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-coins w-6"></i> Doanh thu
+                </a>
+            </nav>
+            <div class="p-4 border-t border-gray-700 bg-black/20 text-center">
+                <a href="../5. Trang phụ/index.html" class="text-xs text-gray-500 hover:text-[#ffd400]">
+                    <i class="fas fa-arrow-left mr-1"></i> Sitemap
+                </a>
+            </div>
+        </aside>
+
+        <main class="flex-1 p-6 overflow-y-auto">
+            <div class="flex items-center gap-4 mb-6">
+                <a href="admin_users.html" class="bg-white p-2 rounded shadow-sm hover:bg-gray-50"><i class="fas fa-arrow-left"></i></a>
+                <h1 class="text-xl font-bold text-gray-800">Thông tin chi tiết Hội viên</h1>
+            </div>
+
+            <div class="grid grid-cols-3 gap-6">
+                <div class="col-span-1 space-y-6">
+                    <div class="bg-white p-6 rounded shadow-sm text-center">
+                        <div id="userAvatar" class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-yellow-400 bg-gray-200 flex items-center justify-center text-4xl font-bold text-gray-500 overflow-hidden">?</div>
+                        <h2 class="text-xl font-bold">Phạm Nguyễn</h2>
+                        <span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-bold uppercase border border-yellow-200">
+                            <i class="fas fa-crown mr-1"></i> Gold Member
+                        </span>
+                        <div class="mt-4 pt-4 border-t text-left space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-gray-500">Mã KH:</span>
+                                <span class="font-mono font-bold">USR-002</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-500">Số điện thoại:</span>
+                                <span class="font-bold">0363.123.456</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-500">Ngày tham gia:</span>
+                                <span class="font-bold">15/01/2024</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded shadow-sm">
+                        <h3 class="font-bold text-gray-800 mb-4 border-b pb-2">Thống kê Loyalty</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="text-xs text-gray-500 mb-1">Điểm hiện có</div>
+                                <div class="text-2xl font-bold text-green-600">23,329</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 mb-1">Tổng điểm đã tích lũy</div>
+                                <div class="text-xl font-bold">41,329</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 mb-1">Tổng tiền đã chi tiêu</div>
+                                <div class="text-xl font-bold text-blue-600">48.900.000</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-span-2 space-y-6">
+                    <div class="bg-white rounded shadow-sm overflow-hidden">
+                        <div class="p-4 bg-gray-50 border-b flex justify-between items-center">
+                            <h3 class="font-bold text-gray-800">Lịch sử tích/dùng điểm (Gần đây)</h3>
+                            <button class="text-sm text-blue-600 hover:underline">Xem tất cả</button>
+                        </div>
+                        <div class="table-wrap">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-gray-50 text-gray-500 uppercase text-xs">
+                                <tr>
+                                    <th class="p-4">Ngày</th>
+                                    <th class="p-4">Nội dung</th>
+                                    <th class="p-4 text-right">Giá trị</th>
+                                    <th class="p-4 text-right">Biến động</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y">
+                                <tr>
+                                    <td class="p-4 text-gray-500">20/01/2026</td>
+                                    <td class="p-4">
+                                        <div class="font-bold">Mua hàng #HD-09988</div>
+                                        <div class="text-xs text-gray-400">Dùng điểm quy đổi thanh toán</div>
+                                    </td>
+                                    <td class="p-4 text-right">32.980.000</td>
+                                    <td class="p-4 text-right text-red-500 font-bold">- 18,000</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-4 text-gray-500">20/01/2026</td>
+                                    <td class="p-4">
+                                        <div class="font-bold">Tích điểm đơn #HD-09988</div>
+                                        <div class="text-xs text-gray-400">1% giá trị thanh toán</div>
+                                    </td>
+                                    <td class="p-4 text-right">14.980.000</td>
+                                    <td class="p-4 text-right text-green-600 font-bold">+ 329</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+<script>
+function formatDateTime(v) {
+    if (!v) return '';
+    const d = new Date(v);
+    if (Number.isNaN(d.getTime())) return v;
+    const p = n => String(n).padStart(2, '0');
+    return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function tierBadgeClass(tierName) {
+    const t = String(tierName || '').toLowerCase();
+    if (t === 'diamond') return 'bg-blue-100 text-blue-700 border border-blue-200';
+    if (t === 'gold') return 'bg-yellow-100 text-yellow-700 border border-yellow-200';
+    return 'bg-gray-100 text-gray-600 border border-gray-200';
+}
+
+async function loadUserDetail() {
+    const id = Number(new URLSearchParams(location.search).get('id') || 0);
+    const tbody = document.querySelector('table tbody');
+    if (!id) {
+        tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-red-500">ID khách hàng không hợp lệ</td></tr>';
+        return;
+    }
+
+    try {
+        const res = await Admin.userDetail(id);
+        if (!res.success || !res.data) {
+            tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-red-500">${res.message || 'Không tải được chi tiết khách hàng'}</td></tr>`;
+            return;
+        }
+
+        const u = res.data;
+        document.querySelector('h2').textContent = u.full_name || '';
+        setAvatar(document.getElementById('userAvatar'), u.avatar_url || u.avatar, u.full_name || 'U');
+
+        const tierBadge = document.querySelector('.bg-yellow-100.text-yellow-700, .bg-blue-100.text-blue-700, .bg-gray-100.text-gray-600');
+        if (tierBadge) {
+            tierBadge.className = `${tierBadgeClass(u.tier_name)} px-3 py-1 rounded-full text-xs font-bold uppercase`;
+            tierBadge.innerHTML = `${u.tier_name || 'Silver'} Member`;
+        }
+
+        const infoRows = document.querySelectorAll('.mt-4.pt-4.border-t .flex.justify-between');
+        if (infoRows[0]) infoRows[0].querySelector('.font-mono').textContent = `USR-${String(u.id).padStart(3, '0')}`;
+        if (infoRows[1]) infoRows[1].querySelector('.font-bold').textContent = u.phone || '';
+        if (infoRows[2]) infoRows[2].querySelector('.font-bold').textContent = formatDateTime(u.created_at || '');
+
+        const stats = document.querySelectorAll('.space-y-4 > div');
+        if (stats[0]) stats[0].querySelector('.text-2xl').textContent = formatPoints(u.available_points || 0);
+        if (stats[1]) stats[1].querySelector('.text-xl').textContent = formatPoints(u.total_points_earned || 0);
+        if (stats[2]) stats[2].querySelector('.text-xl').textContent = formatMoney(u.year_spending || 0);
+
+        const txs = Array.isArray(u.recent_transactions) ? u.recent_transactions : [];
+        if (!txs.length) {
+            tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-gray-500">Chưa có giao dịch loyalty</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = '';
+        txs.forEach(tx => {
+            const amount = Number(tx.points_amount || 0);
+            const plus = amount >= 0;
+            tbody.innerHTML += `<tr>
+                <td class="p-4 text-gray-500">${formatDateTime(tx.created_at || '')}</td>
+                <td class="p-4">
+                    <div class="font-bold">${tx.description || ''}</div>
+                    <div class="text-xs text-gray-400">${tx.order_number || ''}</div>
+                </td>
+                <td class="p-4 text-right">${tx.order_number || '-'}</td>
+                <td class="p-4 text-right ${plus ? 'text-green-600' : 'text-red-500'} font-bold">${plus ? '+ ' : '- '}${formatPoints(Math.abs(amount))}</td>
+            </tr>`;
+        });
+    } catch (e) {
+        console.error(e);
+        tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-red-500">Lỗi kết nối server</td></tr>';
+    }
+}
+
+loadUserDetail();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+

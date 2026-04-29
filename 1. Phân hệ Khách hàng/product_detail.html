@@ -1,0 +1,111 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title id="pageTitle">Chi tiết sản phẩm - TGDĐ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .tgdd-header { background-color: #ffd400; }
+        .btn-buy { background: linear-gradient(to bottom,#f52f32,#e11b1e); }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <a id="section1PortalBtn" href="/Demo-main/5. Trang phụ/index.html" style="position:fixed;right:14px;bottom:14px;z-index:9999;padding:9px 12px;background:#111;color:#ffd400;border:1px solid #ffd400;border-radius:10px;font:700 12px/1 Arial,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);">Trang phụ</a>
+<header class="tgdd-header h-[60px] sticky top-0 z-50">
+        <div class="container mx-auto max-w-6xl px-4 h-full flex items-center justify-between">
+            <a href="home.html" class="flex items-center gap-2 font-bold text-lg">
+                <span class="bg-black text-[#ffd400] p-1 rounded">MWG</span> Thegioididong
+            </a>
+            <div class="flex-1 mx-8 relative hidden md:block">
+                <input type="text" class="w-full h-10 rounded px-4 outline-none" placeholder="Bạn tìm gì...">
+                <button class="absolute right-2 top-2 text-gray-500"><i class="fas fa-search"></i></button>
+            </div>
+             <div class="flex items-center gap-6 text-sm">
+                <a href="cart.html" class="hover:text-white flex items-center gap-1"><i class="fas fa-shopping-cart"></i> Giỏ hàng</a>
+                 <a href="profile_dashboard.html" class="hover:text-white flex items-center gap-1"><i class="fas fa-user"></i> Tài khoản</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto max-w-6xl mt-4 px-4">
+        <div id="breadcrumb" class="text-sm text-blue-600 mb-4">
+            Trang chủ <span class="text-gray-400 mx-1">/</span> Sản phẩm
+        </div>
+
+        <div id="productContent" class="bg-white rounded-lg shadow-sm p-6">
+            <div class="text-center py-16 text-gray-400"><i class="fas fa-spinner fa-spin text-2xl"></i><br>Đang tải...</div>
+        </div>
+    </div>
+    <script src="/Demo-main/backend/assets/api.js"></script>
+    <script>
+    (async function() {
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get('id');
+        if (!id) { document.getElementById('productContent').innerHTML = '<div class="text-center py-16 text-red-400">Không tìm thấy sản phẩm</div>'; return; }
+        try {
+            const res = await Products.detail(id);
+            if (!res.success) { document.getElementById('productContent').innerHTML = '<div class="text-center py-16 text-red-400">Sản phẩm không tồn tại</div>'; return; }
+            const p = res.data.product;
+            const pts = Math.floor(p.price / 100000);
+            document.getElementById('pageTitle').textContent = p.name + ' - TGDĐ';
+            document.getElementById('breadcrumb').innerHTML = `<a href="home.html">Trang chủ</a> <span class="text-gray-400 mx-1">/</span> <a href="product_list.html">Sản phẩm</a> <span class="text-gray-400 mx-1">/</span> <span class="text-gray-800">${p.name}</span>`;
+            document.getElementById('productContent').innerHTML = `
+            <div class="flex flex-col md:flex-row gap-10">
+                <div class="w-full md:w-5/12">
+                    <div class="border rounded-lg p-4 mb-4">
+                        <img src="${getProductImage(p.image_url, '600x600')}" onerror="handleProductImageError(this, '600x600')" class="w-full object-contain hover:scale-105 transition duration-500">
+                    </div>
+                </div>
+                <div class="w-full md:w-7/12">
+                    <h1 class="text-2xl font-bold text-gray-800 mb-2">${p.name}</h1>
+                    <div class="bg-gray-50 p-4 rounded-lg mb-6 flex items-center gap-4">
+                        <span class="text-3xl font-bold text-red-600">${formatMoney(p.price)}</span>
+                        <div class="ml-auto bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold border border-green-200">
+                            <i class="fas fa-coins text-yellow-500 mr-1"></i> Tích +${pts} điểm
+                        </div>
+                    </div>
+                    ${p.description ? `<div class="mb-6 text-gray-600 text-sm">${p.description}</div>` : ''}
+                    <div class="border border-red-200 rounded-lg mb-6 overflow-hidden">
+                        <div class="bg-red-50 px-4 py-2 text-red-700 font-bold text-sm border-b border-red-100"><i class="fas fa-gift mr-2"></i> Khuyến mãi</div>
+                        <ul class="p-4 text-sm space-y-2 list-disc list-inside text-gray-700">
+                            <li>Tích điểm theo hạng thành viên</li>
+                            <li>Giao hàng miễn phí toàn quốc</li>
+                        </ul>
+                    </div>
+                    <div class="flex gap-4">
+                        <button onclick="buyNow(${p.id})" class="btn-buy flex-1 text-white py-4 rounded-lg font-bold text-lg uppercase shadow-lg hover:shadow-xl transition">
+                            Mua Ngay
+                            <span class="block text-[10px] font-normal normal-case">Giao hàng tận nơi hoặc nhận tại siêu thị</span>
+                        </button>
+                        <button onclick="addToCart(${p.id})" class="flex flex-col justify-center items-center w-20 border border-red-500 text-red-500 rounded-lg hover:bg-red-50 transition cursor-pointer">
+                            <i class="fas fa-cart-plus text-xl"></i>
+                            <span class="text-[10px] font-bold">Thêm giỏ</span>
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+        } catch(e) { document.getElementById('productContent').innerHTML = '<div class="text-center py-16 text-red-400">Lỗi tải sản phẩm</div>'; }
+    })();
+
+    async function addToCart(productId) {
+        try {
+            const res = await Cart.add(productId, 1);
+            if (res.success) { showToast('Thêm vào giỏ hàng thành công!'); }
+            else { showToast(res.message || 'Vui lòng đăng nhập', 'error'); }
+        } catch(e) { showToast('Lỗi kết nối', 'error'); }
+    }
+    async function buyNow(productId) {
+        try {
+            const res = await Cart.add(productId, 1);
+            if (res.success) { window.location.href = 'cart.html'; }
+            else { showToast(res.message || 'Vui lòng đăng nhập', 'error'); }
+        } catch(e) { showToast('Lỗi kết nối', 'error'); }
+    }
+    </script>
+</body>
+</html>
+
+
+
+

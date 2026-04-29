@@ -1,0 +1,263 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>In Hóa Đơn - TGDĐ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap');
+        
+        body { 
+            background: #555; 
+            display: flex; 
+            justify-content: center; 
+            padding: 40px; 
+            min-height: 100vh;
+        }
+        
+        /* Mô phỏng khổ giấy in nhiệt 80mm */
+        .invoice-paper { 
+            background: white; 
+            width: 380px; 
+            padding: 20px; 
+            font-family: 'Courier Prime', 'Courier New', monospace; 
+            font-size: 13px;
+            color: #000;
+            line-height: 1.4;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        /* Hiệu ứng xé giấy ở dưới (trang trí cho đẹp) */
+        .invoice-paper::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -10px;
+            width: 100%;
+            height: 10px;
+            background: radial-gradient(circle, transparent 70%, white 75%) 0 0,
+                        radial-gradient(circle, transparent 70%, white 75%) 10px 10px;
+            background-size: 20px 20px;
+            background-position: 0 -10px; 
+        }
+
+        .dashed-line { 
+            border-bottom: 1px dashed #000; 
+            margin: 12px 0; 
+        }
+        
+        .bold { font-weight: 700; }
+        .center { text-align: center; }
+        .right { text-align: right; }
+        .flex-between { display: flex; justify-content: space-between; }
+        
+        /* Ẩn nút in khi in thật */
+        @media print {
+            body { background: none; padding: 0; }
+            .invoice-paper { box-shadow: none; width: 100%; }
+            .no-print { display: none !important; }
+            .invoice-paper::after { display: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="no-print fixed top-4 right-4 z-50 flex gap-2">
+        <a href="pos_main.html" class="bg-gray-900 hover:bg-gray-800 text-white text-xs px-3 py-2 rounded shadow">&lt; Quay lại POS</a>
+        <a href="/Demo-main/5. Trang phụ/index.html" class="bg-gray-900 hover:bg-gray-800 text-white text-xs px-3 py-2 rounded shadow"><i class="fas fa-home mr-1"></i> Về Home</a>
+    </div>
+
+    <div class="invoice-paper">
+        <div class="center">
+            <div class="bold" style="font-size: 16px;">CTY CP THE GIOI DI DONG</div>
+            <div>CH 128 Tran Quang Khai, Q.1, TP.HCM</div>
+            <div>MST: 0303217354</div>
+            <div>Hotline: 1800 1060</div>
+            <div>Website: www.thegioididong.com</div>
+        </div>
+
+        <div class="dashed-line"></div>
+
+        <div class="center bold" style="font-size: 15px; margin: 10px 0;">HOA DON THANH TOAN</div>
+
+        <div>So HD: <span id="invOrderNumber" class="bold">...</span></div>
+        <div>Ngay: <span id="invOrderDate">...</span></div>
+        <div>Nhan vien: <span id="invEmployee">...</span></div>
+        <div>Khach hang: <span id="invCustomer">Khach le</span></div>
+        <div>SDT: <span id="invPhone">-</span></div>
+
+        <div class="dashed-line"></div>
+
+        <table style="width: 100%;" cellpadding="0" cellspacing="0">
+            <tbody id="invItems"></tbody>
+        </table>
+
+        <div class="dashed-line"></div>
+
+        <div class="flex-between">
+            <span>Tong tien hang:</span>
+            <span id="invSubtotal">0đ</span>
+        </div>
+        <div class="flex-between">
+            <span>Chiet khau KM:</span>
+            <span id="invDiscount">- 0đ</span>
+        </div>
+        <div class="flex-between bold" style="margin-top: 5px;">
+            <span>THANH TIEN:</span>
+            <span id="invTotal">0đ</span>
+        </div>
+
+        <div id="redeemSection">
+            <div class="dashed-line"></div>
+            <div class="flex-between bold">
+                <span>DUNG DIEM TICH LUY:</span>
+                <span id="invPointsRedeemed">- 0đ</span>
+            </div>
+            <div id="invPointsNote" style="font-size: 11px; font-style: italic;">(Quy doi: 0 diem)</div>
+        </div>
+
+        <div class="dashed-line"></div>
+
+        <div class="flex-between bold" style="font-size: 16px;">
+            <span>KHACH PHAI TRA:</span>
+            <span id="invPayable">0đ</span>
+        </div>
+
+        <div class="flex-between" style="margin-top: 10px;">
+            <span>Tien mat:</span>
+            <span id="invPaid">0đ</span>
+        </div>
+        <div class="flex-between">
+            <span>Tien thua:</span>
+            <span id="invChange">0đ</span>
+        </div>
+
+        <div id="memberSection">
+            <div class="dashed-line"></div>
+            <div class="center bold" style="margin-bottom: 5px;">THONG TIN THANH VIEN</div>
+            <div class="flex-between">
+                <span>Hang the:</span>
+                <span id="invTier" class="bold">-</span>
+            </div>
+            <div class="flex-between">
+                <span>Diem tich luy ky nay:</span>
+                <span id="invPointsEarned" class="bold">+ 0 diem</span>
+            </div>
+            <div class="flex-between">
+                <span>Tong diem hien tai:</span>
+                <span id="invPointsBalance" class="bold">-</span>
+            </div>
+        </div>
+
+        <div class="dashed-line"></div>
+
+        <div class="center" style="font-size: 12px;">
+            <p>Cam on Quy khach & Hen gap lai!</p>
+            <p>Vui long kiem tra ky san pham truoc khi ra ve.</p>
+            <p>Pass Wifi: thegioididong</p>
+        </div>
+
+        <div class="center" style="margin-top: 15px;">
+            <img id="invQr" src="" style="width: 80px; margin: 0 auto;">
+            <div style="font-size: 10px; margin-top: 5px;">Quet de tra cuu Bao hanh dien tu</div>
+        </div>
+
+        <button onclick="window.print()" class="no-print w-full mt-6 bg-[#ffd400] text-black font-bold py-3 rounded uppercase hover:bg-yellow-500 shadow-lg cursor-pointer flex items-center justify-center gap-2">
+            <i class="fas fa-print"></i> In Hóa Đơn
+        </button>
+        <div class="no-print grid grid-cols-2 gap-2 mt-2">
+            <a href="pos_main.html" class="text-center bg-gray-800 hover:bg-gray-700 text-white text-xs py-2 rounded">&lt; Quay lại POS</a>
+            <a href="/Demo-main/5. Trang phụ/index.html" class="text-center bg-gray-800 hover:bg-gray-700 text-white text-xs py-2 rounded"><i class="fas fa-home mr-1"></i> Về Home</a>
+        </div>
+    </div>
+
+    <script src="/Demo-main/backend/assets/api.js"></script>
+    <script>
+    function fmtDate(v) {
+        if (!v) return '-';
+        const d = new Date(v);
+        if (Number.isNaN(d.getTime())) return v;
+        const p = (n) => String(n).padStart(2, '0');
+        return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    (async function() {
+        const sale = JSON.parse(sessionStorage.getItem('pos_last_sale') || '{}');
+        if (!sale || !sale.order_id) {
+            document.getElementById('invItems').innerHTML = '<tr><td colspan="2" class="center" style="padding:16px;">Khong co du lieu hoa don</td></tr>';
+            return;
+        }
+
+        let order = null;
+        let me = null;
+
+        try {
+            const meRes = await Auth.me();
+            if (meRes.success) me = meRes.data;
+        } catch (e) {}
+
+        try {
+            const detailRes = await Orders.detail(sale.order_id);
+            if (detailRes.success) order = detailRes.data;
+        } catch (e) {}
+
+        const data = order || sale;
+        const items = (order && order.items) ? order.items : (sale.items || []);
+        const subtotal = Number(data.subtotal || 0);
+        const totalAmount = Number(data.total_amount || 0);
+        const pointsRedeemed = Number(data.points_redeemed || 0);
+        const pointsEarned = Number(data.points_earned || 0);
+        const pointsRedeemValue = pointsRedeemed * 1000;
+        const discount = Math.max(0, subtotal - pointsRedeemValue - totalAmount);
+
+        document.getElementById('invOrderNumber').textContent = data.order_number || ('#' + sale.order_id);
+        document.getElementById('invOrderDate').textContent = fmtDate(data.order_date || data.created_at);
+        document.getElementById('invEmployee').textContent = me ? `${me.full_name || me.name || 'Nhan vien'}${me.employee_code ? ' (' + me.employee_code + ')' : ''}` : 'Nhan vien POS';
+        document.getElementById('invCustomer').textContent = data.customer_name || data.delivery_name || 'Khach le';
+        document.getElementById('invPhone').textContent = data.customer_phone || data.delivery_phone || '-';
+
+        document.getElementById('invItems').innerHTML = items.length ? items.map((item, idx) => {
+            const qty = Number(item.quantity || 1);
+            const unit = Number(item.unit_price || item.price || 0);
+            const lineTotal = Number(item.subtotal || (unit * qty));
+            const name = item.product_name || item.name || ('San pham #' + (idx + 1));
+            return `
+                <tr><td colspan="2" class="bold">${idx + 1}. ${name}</td></tr>
+                <tr>
+                    <td style="padding-left: 10px;">${qty} x ${formatMoney(unit)}</td>
+                    <td class="right">${formatMoney(lineTotal)}</td>
+                </tr>
+                ${idx < items.length - 1 ? '<tr><td colspan="2" style="height: 8px;"></td></tr>' : ''}
+            `;
+        }).join('') : '<tr><td colspan="2" class="center" style="padding:16px;">Khong co chi tiet san pham</td></tr>';
+
+        document.getElementById('invSubtotal').textContent = formatMoney(subtotal);
+        document.getElementById('invDiscount').textContent = '- ' + formatMoney(discount);
+        document.getElementById('invTotal').textContent = formatMoney(totalAmount);
+        document.getElementById('invPayable').textContent = formatMoney(totalAmount);
+        document.getElementById('invPaid').textContent = formatMoney(totalAmount);
+        document.getElementById('invChange').textContent = formatMoney(0);
+
+        if (pointsRedeemed > 0) {
+            document.getElementById('invPointsRedeemed').textContent = '- ' + formatMoney(pointsRedeemValue);
+            document.getElementById('invPointsNote').textContent = `(Quy doi: ${formatPoints(pointsRedeemed)} diem)`;
+        } else {
+            document.getElementById('redeemSection').style.display = 'none';
+        }
+
+        if (data.customer_phone || data.customer_name) {
+            document.getElementById('invTier').textContent = (data.tier_name || 'MEMBER').toUpperCase();
+            document.getElementById('invPointsEarned').textContent = '+ ' + formatPoints(pointsEarned) + ' diem';
+            document.getElementById('invPointsBalance').textContent = order && order.customer_phone ? '-' : 'Xem trong ho so';
+        } else {
+            document.getElementById('memberSection').style.display = 'none';
+        }
+
+        document.getElementById('invQr').src = `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(data.order_number || ('POS-' + sale.order_id))}`;
+    })();
+    </script>
+</body>
+</html>
+
+

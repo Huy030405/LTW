@@ -1,0 +1,98 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Kho Voucher - TGDĐ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50 font-sans text-gray-800">
+    <a id="section1PortalBtn" href="/Demo-main/5. Trang phụ/index.html" style="position:fixed;right:14px;bottom:14px;z-index:9999;padding:9px 12px;background:#111;color:#ffd400;border:1px solid #ffd400;border-radius:10px;font:700 12px/1 Arial,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);">Trang phụ</a>
+<header class="bg-[#ffd400]">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center gap-6">
+            <a href="home.html" class="flex items-center gap-3"><div class="font-bold">MWG</div><div class="font-semibold">Thegioididong</div></a>
+            <div class="flex-1"><div class="max-w-2xl mx-auto"><input placeholder="Tìm sản phẩm..." class="w-full rounded-full px-4 py-2 border"/></div></div>
+            <nav class="flex items-center gap-6"><a href="cart.html">Giỏ hàng</a><a href="profile_dashboard.html" id="headerName">...</a></nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 py-12 grid grid-cols-4 gap-6">
+        <aside class="col-span-1 bg-white rounded-xl shadow p-6">
+            <div class="flex flex-col items-center text-center mb-6">
+                <div id="sideAvatar" class="w-20 h-20 bg-gray-200 rounded-full flex items-center justify-center text-2xl font-bold text-gray-500 overflow-hidden mb-3">?</div>
+                <div class="font-bold" id="sideName">...</div>
+                <div class="text-sm text-yellow-600 font-bold" id="sideTier">...</div>
+                <div class="text-sm text-gray-500 mt-2" id="sidePoints">...</div>
+            </div>
+            <nav class="space-y-2 text-sm">
+                <a href="profile_dashboard.html" class="block p-3 rounded hover:bg-gray-50">Tổng quan</a>
+                <a href="profile_info.html" class="block p-3 rounded hover:bg-gray-50">Thông tin cá nhân</a>
+                <a href="profile_history.html" class="block p-3 rounded hover:bg-gray-50">Lịch sử đơn hàng</a>
+                <a href="profile_wallet.html" class="block p-3 rounded hover:bg-gray-50">Ví điểm</a>
+                <a href="profile_vouchers.html" class="block p-3 rounded bg-yellow-50 font-bold">Kho Voucher</a>
+                <a href="profile_address.html" class="block p-3 rounded hover:bg-gray-50">Địa chỉ</a>
+            </nav>
+        </aside>
+
+        <section class="col-span-3">
+            <h1 class="text-2xl font-bold mb-6">Kho Voucher</h1>
+            <div id="voucherGrid" class="grid grid-cols-3 gap-6">
+                <div class="col-span-full text-center text-gray-400 py-8"><i class="fas fa-spinner fa-spin"></i> Đang tải...</div>
+            </div>
+        </section>
+    </main>
+    <script src="/Demo-main/backend/assets/api.js"></script>
+    <script>
+    async function loadUserInfo() {
+        try {
+            const me = await apiCall('/auth/me.php?role=customer');
+            if (me.success) {
+                const u = me.data;
+                document.getElementById('headerName').textContent = u.full_name;
+                document.getElementById('sideName').textContent = u.full_name;
+                document.getElementById('sideTier').textContent = (u.tier_name || 'Member') + ' Member';
+                document.getElementById('sidePoints').textContent = formatPoints(u.available_points || 0) + ' điểm';
+                setAvatar(document.getElementById('sideAvatar'), u.avatar, u.full_name);
+            }
+        } catch(e) {}
+    }
+    async function loadVouchers() {
+        try {
+            const res = await Vouchers.list();
+            const grid = document.getElementById('voucherGrid');
+            if (res.success && res.data.vouchers && res.data.vouchers.length) {
+                grid.innerHTML = res.data.vouchers.map(v => {
+                    const val = v.discount_type === 'percent' ? v.discount_value + '%' : formatMoney(v.discount_value);
+                    return `<div class="bg-white rounded-xl shadow p-4 border">
+                        <div class="text-xs text-gray-500">${v.discount_type === 'percent' ? 'Giảm %' : 'Giảm trực tiếp'}</div>
+                        <div class="text-2xl font-black mt-2">${val}</div>
+                        <div class="text-sm text-gray-600 mt-2">${v.name || v.code}</div>
+                        <div class="text-xs text-gray-400 mt-1">HSD: ${v.expires_at ? new Date(v.expires_at).toLocaleDateString('vi-VN') : 'Không giới hạn'}</div>
+                        <div class="mt-4 flex justify-between items-center">
+                            <div class="text-yellow-600 font-bold">${formatPoints(v.points_cost || 0)} điểm</div>
+                            <button onclick="redeemVoucher(${v.id})" class="bg-black text-[#ffd400] px-3 py-1 rounded">Đổi</button>
+                        </div>
+                    </div>`;
+                }).join('');
+            } else { grid.innerHTML = '<div class="col-span-full text-center text-gray-400 py-8">Chưa có voucher</div>'; }
+        } catch(e) { document.getElementById('voucherGrid').innerHTML = '<div class="col-span-full text-center text-red-400">Lỗi tải voucher</div>'; }
+    }
+    async function redeemVoucher(id) {
+        try {
+            const res = await Vouchers.redeem(id);
+            if (res.success) { showToast('Đổi voucher thành công!'); loadVouchers(); }
+            else { showToast(res.message || 'Đổi voucher thất bại', 'error'); }
+        } catch(e) { showToast('Lỗi kết nối', 'error'); }
+    }
+    loadUserInfo();
+    loadVouchers();
+    </script>
+</body>
+</html>
+
+
+
+
+
+

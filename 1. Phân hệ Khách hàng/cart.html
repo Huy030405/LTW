@@ -1,0 +1,97 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Giỏ hàng - TGDĐ (Web)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50 font-sans text-gray-800">
+    <a id="section1PortalBtn" href="/Demo-main/5. Trang phụ/index.html" style="position:fixed;right:14px;bottom:14px;z-index:9999;padding:9px 12px;background:#111;color:#ffd400;border:1px solid #ffd400;border-radius:10px;font:700 12px/1 Arial,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);">Trang phụ</a>
+<header class="bg-[#ffd400]">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center gap-6">
+            <a href="home.html" class="flex items-center gap-3"><div class="font-bold">MWG</div><div class="font-semibold">Thegioididong</div></a>
+            <div class="flex-1">
+                <div class="max-w-2xl mx-auto"><input placeholder="Tìm sản phẩm..." class="w-full rounded-full px-4 py-2 border"/></div>
+            </div>
+            <nav class="flex items-center gap-6"><a href="profile_dashboard.html" id="headerName">...</a><a href="cart.html">Giỏ hàng</a></nav>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-6 py-12">
+        <h1 class="text-2xl font-bold mb-6">Giỏ hàng của bạn</h1>
+
+        <div id="cartContent" class="bg-white rounded-xl shadow overflow-hidden">
+            <div class="text-center py-12 text-gray-400"><i class="fas fa-spinner fa-spin"></i> Đang tải...</div>
+        </div>
+
+        <div id="cartFooter" class="mt-6 flex justify-end gap-6 items-center hidden">
+            <div class="text-right">
+                <div class="text-sm text-gray-500">Tạm tính</div>
+                <div id="cartTotal" class="text-2xl font-bold">0₫</div>
+            </div>
+            <a href="checkout_info.html" class="bg-black text-[#ffd400] font-bold px-6 py-3 rounded">Tiến hành đặt hàng</a>
+        </div>
+    </main>
+    <script src="/Demo-main/backend/assets/api.js"></script>
+    <script>
+    // Load user name for header
+    apiCall('/auth/me.php?role=customer').then(me => { if (me.success) document.getElementById('headerName').textContent = me.data.full_name; }).catch(()=>{});
+    async function loadCart() {
+        try {
+            const res = await Cart.get();
+            const container = document.getElementById('cartContent');
+            const footer = document.getElementById('cartFooter');
+            if (!res.success || !res.data.items || res.data.items.length === 0) {
+                container.innerHTML = '<div class="text-center py-12 text-gray-400"><i class="fas fa-shopping-cart text-4xl mb-3 block"></i>Giỏ hàng trống</div>';
+                footer.classList.add('hidden');
+                return;
+            }
+            const items = res.data.items;
+            let total = 0;
+            let rows = items.map(item => {
+                const subtotal = item.price * item.quantity;
+                total += subtotal;
+                return `<tr class="align-top">
+                    <td class="p-4"><img src="${getProductImage(item.image_url, '100x100')}" onerror="handleProductImageError(this, '100x100')" class="w-24 h-24 object-contain"></td>
+                    <td class="p-4"><div class="font-bold">${item.product_name || item.name}</div></td>
+                    <td class="p-4 text-center">
+                        <div class="inline-flex items-center border rounded">
+                            <button onclick="updateQty(${item.product_id}, ${item.quantity - 1})" class="px-3 py-1 text-gray-600">-</button>
+                            <div class="px-3 font-bold">${item.quantity}</div>
+                            <button onclick="updateQty(${item.product_id}, ${item.quantity + 1})" class="px-3 py-1 text-gray-600">+</button>
+                        </div>
+                        <button onclick="removeItem(${item.product_id})" class="block mx-auto mt-2 text-xs text-red-500 hover:underline">Xóa</button>
+                    </td>
+                    <td class="p-4 text-right font-bold">${formatMoney(item.price)}</td>
+                    <td class="p-4 text-right font-bold">${formatMoney(subtotal)}</td>
+                </tr>`;
+            }).join('');
+            container.innerHTML = `<table class="w-full table-auto text-sm">
+                <thead class="bg-gray-100 text-left text-gray-600 uppercase text-xs">
+                    <tr><th class="p-4 w-2/12">Sản phẩm</th><th class="p-4">Thông tin</th><th class="p-4 w-40 text-center">Số lượng</th><th class="p-4 w-40 text-right">Đơn giá</th><th class="p-4 w-40 text-right">Thành tiền</th></tr>
+                </thead><tbody class="divide-y">${rows}</tbody></table>`;
+            document.getElementById('cartTotal').textContent = formatMoney(total);
+            footer.classList.remove('hidden');
+        } catch(e) { document.getElementById('cartContent').innerHTML = '<div class="text-center py-12 text-red-400">Lỗi tải giỏ hàng. Vui lòng đăng nhập.</div>'; }
+    }
+    async function updateQty(productId, qty) {
+        if (qty < 1) { removeItem(productId); return; }
+        await Cart.update(productId, qty);
+        loadCart();
+    }
+    async function removeItem(productId) {
+        await Cart.remove(productId);
+        loadCart();
+    }
+    loadCart();
+    </script>
+</body>
+</html>
+
+
+
+
+
+

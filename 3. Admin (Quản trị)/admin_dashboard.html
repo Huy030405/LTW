@@ -1,0 +1,215 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Admin - TGDĐ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="../backend/assets/api.js"></script>
+    <script src="../backend/assets/admin-guard.js"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+<div class="flex h-screen overflow-hidden">
+        <aside class="w-64 bg-[#202124] text-white flex flex-col shrink-0">
+            <div class="h-16 flex items-center justify-center font-bold text-[#ffd400] text-xl border-b border-gray-700">
+                MWG ADMIN
+            </div>
+            <nav class="flex-1 py-4 space-y-1 overflow-y-auto">
+                <a href="admin_dashboard.html" class="flex items-center px-6 py-3 bg-[#ffd400]/10 text-[#ffd400] border-l-4 border-[#ffd400]">
+                    <i class="fas fa-chart-pie w-6"></i> Dashboard
+                </a>
+                
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Quản lý</div>
+                <a href="admin_users.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-users w-6"></i> Khách hàng
+                </a>
+                <a href="admin_orders.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-shopping-cart w-6"></i> Đơn hàng
+                </a>
+                <a href="admin_products.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-mobile-alt w-6"></i> Sản phẩm
+                </a>
+                <a href="admin_vouchers.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-ticket-alt w-6"></i> Voucher
+                </a>
+
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Cấu hình Loyalty</div>
+                <a href="admin_config_rate.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-percentage w-6"></i> Tỷ lệ tích điểm
+                </a>
+                <a href="admin_config_tier.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-crown w-6"></i> Hạng thành viên
+                </a>
+
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Báo cáo</div>
+                <a href="admin_report_loyalty.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-chart-line w-6"></i> Hiệu quả Loyalty
+                </a>
+                <a href="admin_report_revenue.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-coins w-6"></i> Doanh thu
+                </a>
+            </nav>
+            <div class="p-4 border-t border-gray-700 bg-black/20 text-center">
+                <a href="../5. Trang phụ/index.html" class="text-xs text-gray-500 hover:text-[#ffd400]">
+                    <i class="fas fa-arrow-left mr-1"></i> Sitemap
+                </a>
+            </div>
+        </aside>
+
+        <main class="flex-1 overflow-y-auto p-8 bg-gray-50">
+            <header class="flex justify-between items-center mb-8">
+                <h1 class="text-2xl font-bold text-gray-800">Tổng quan Hệ thống</h1>
+                <div class="flex items-center gap-2">
+                    <span id="todayText" class="text-sm text-gray-500">Hôm nay: --/--/----</span>
+                    <button class="bg-white border rounded px-3 py-1 text-sm font-bold shadow-sm"><i class="fas fa-download mr-1"></i> Xuất báo cáo</button>
+                </div>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-blue-500">
+                    <div class="text-gray-400 text-xs uppercase font-bold">Doanh thu ngày</div>
+                    <div id="revenueValue" class="text-2xl font-bold text-gray-800 mt-1">0d</div>
+                    <div id="revenueMeta" class="text-xs text-gray-500 mt-2">Chưa có biến động</div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-green-500">
+                    <div class="text-gray-400 text-xs uppercase font-bold">Điểm đã cấp (Earn)</div>
+                    <div id="earnValue" class="text-2xl font-bold text-gray-800 mt-1">0</div>
+                    <div id="earnMeta" class="text-xs text-gray-500 mt-2">Từ 0 đơn hàng</div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-red-500">
+                    <div class="text-gray-400 text-xs uppercase font-bold">Điểm đã tiêu (Redeem)</div>
+                    <div id="redeemValue" class="text-2xl font-bold text-gray-800 mt-1">0</div>
+                    <div class="text-xs text-red-500 mt-2">Tổng điểm đổi hôm nay</div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-yellow-500">
+                    <div class="text-gray-400 text-xs uppercase font-bold">Thành viên mới</div>
+                    <div id="newMembersValue" class="text-2xl font-bold text-gray-800 mt-1">0</div>
+                    <div id="newMembersMeta" class="text-xs text-yellow-600 mt-2">0 Gold, 0 Diamond</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                <div class="p-4 border-b border-gray-200 flex justify-between items-center">
+                    <h3 class="font-bold text-gray-700">Giao dịch Loyalty gần đây</h3>
+                    <a href="admin_orders.html" class="text-blue-600 text-sm hover:underline">Xem tất cả</a>
+                </div>
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-gray-50 text-gray-500 uppercase text-xs">
+                        <tr>
+                            <th class="p-4">Mã ĐH</th>
+                            <th class="p-4">Khách hàng</th>
+                            <th class="p-4">Loại GD</th>
+                            <th class="p-4 text-right">Số điểm</th>
+                            <th class="p-4">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentTxBody" class="divide-y divide-gray-100">
+                        <tr>
+                            <td colspan="5" class="p-4 text-center text-gray-500">Đang tải dữ liệu...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+<script>
+function formatDate(d) {
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yyyy = d.getFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+}
+
+function getTxBadge(txType, pointsAmount) {
+    if (txType === 'earn') {
+        return { label: 'Tích điểm', badgeClass: 'bg-green-100 text-green-700', valClass: 'text-green-600' };
+    }
+    if (txType === 'redeem') {
+        return { label: 'Dùng điểm', badgeClass: 'bg-red-100 text-red-700', valClass: 'text-red-600' };
+    }
+    const isPlus = Number(pointsAmount || 0) >= 0;
+    return {
+        label: 'Điều chỉnh',
+        badgeClass: isPlus ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700',
+        valClass: isPlus ? 'text-blue-600' : 'text-orange-600'
+    };
+}
+
+function renderTransactions(list) {
+    const tbody = document.getElementById('recentTxBody');
+    if (!Array.isArray(list) || list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-gray-500">Chưa có giao dịch loyalty gần đây</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = '';
+    list.forEach(tx => {
+        const amount = Number(tx.points_amount || 0);
+        const badge = getTxBadge(tx.transaction_type, amount);
+        const sign = amount >= 0 ? '+' : '-';
+        const orderCode = tx.order_number || (tx.order_id ? `#${tx.order_id}` : '-');
+        tbody.innerHTML += `<tr>
+            <td class="p-4 font-mono text-gray-500">${orderCode}</td>
+            <td class="p-4 font-bold">${tx.full_name || ''}</td>
+            <td class="p-4"><span class="${badge.badgeClass} px-2 py-1 rounded text-xs font-bold">${badge.label}</span></td>
+            <td class="p-4 text-right font-bold ${badge.valClass}">${sign}${formatPoints(Math.abs(amount))}</td>
+            <td class="p-4 text-gray-500">Hoàn tất</td>
+        </tr>`;
+    });
+}
+
+async function loadDashboard() {
+    document.getElementById('todayText').textContent = `Hôm nay: ${formatDate(new Date())}`;
+    const tbody = document.getElementById('recentTxBody');
+
+    const me = await Auth.me('admin');
+    if (!me.success) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-red-500">${me.message || 'Bạn cần đăng nhập tài khoản admin để xem dữ liệu thật'}</td></tr>`;
+        return;
+    }
+
+    try {
+        const res = await Admin.dashboard();
+        if (!res.success) {
+            tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-red-500">${res.message || 'Không tải được dashboard'}</td></tr>`;
+            return;
+        }
+
+        const d = res.data || {};
+        const today = d.today || {};
+        const tiers = Array.isArray(d.tier_distribution) ? d.tier_distribution : [];
+        const gold = tiers.find(t => String(t.tier_name || '').toLowerCase() === 'gold')?.member_count || 0;
+        const diamond = tiers.find(t => String(t.tier_name || '').toLowerCase() === 'diamond')?.member_count || 0;
+
+        document.getElementById('revenueValue').textContent = formatMoney(today.revenue || 0);
+        const growth = Number(today.growth_percent || 0);
+        const growthSign = growth > 0 ? '+' : '';
+        const growthIcon = growth >= 0 ? '<i class="fas fa-arrow-up"></i>' : '<i class="fas fa-arrow-down"></i>';
+        const growthClass = growth >= 0 ? 'text-xs text-green-500 mt-2' : 'text-xs text-red-500 mt-2';
+        const revenueMeta = document.getElementById('revenueMeta');
+        revenueMeta.className = growthClass;
+        revenueMeta.innerHTML = `${growthIcon} ${growthSign}${growth}% so với hôm qua`;
+
+        document.getElementById('earnValue').textContent = formatPoints(today.points_earned || 0);
+        document.getElementById('earnMeta').textContent = `Từ ${today.orders || 0} đơn hàng`;
+        document.getElementById('redeemValue').textContent = formatPoints(today.points_redeemed || 0);
+        document.getElementById('newMembersValue').textContent = today.new_members || 0;
+        document.getElementById('newMembersMeta').textContent = `${gold} Gold, ${diamond} Diamond`;
+
+        renderTransactions(d.recent_transactions || []);
+    } catch (e) {
+        console.error('Dashboard load error:', e);
+        tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-red-500">Lỗi kết nối server</td></tr>';
+    }
+}
+
+loadDashboard();
+</script>
+</body>
+</html>
+
+
+
+
+
+

@@ -1,0 +1,130 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Thanh toán - TGDĐ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50 font-sans text-gray-800">
+    <a id="section1PortalBtn" href="/Demo-main/5. Trang phụ/index.html" style="position:fixed;right:14px;bottom:14px;z-index:9999;padding:9px 12px;background:#111;color:#ffd400;border:1px solid #ffd400;border-radius:10px;font:700 12px/1 Arial,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);">Trang phụ</a>
+<header class="bg-[#ffd400]">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center gap-6">
+            <a href="home.html" class="flex items-center gap-3"><div class="font-bold">MWG</div><div class="font-semibold">Thegioididong</div></a>
+            <div class="flex-1"><div class="max-w-2xl mx-auto"><input placeholder="Tìm sản phẩm..." class="w-full rounded-full px-4 py-2 border"/></div></div>
+            <nav class="flex items-center gap-6"><a href="cart.html">Giỏ hàng</a><a href="profile_dashboard.html" id="headerName">...</a></nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 py-12 grid grid-cols-3 gap-6">
+        <section class="col-span-2 bg-white rounded-xl shadow p-6">
+            <h2 class="text-xl font-bold mb-4">Thanh toán & Ưu đãi</h2>
+
+            <div id="loyaltySection" class="border border-yellow-400 bg-yellow-50 rounded-lg p-4 mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-crown text-yellow-600 text-2xl"></i>
+                        <div>
+                            <div id="payTier" class="font-bold text-yellow-800">...</div>
+                            <div class="text-sm text-gray-600">Điểm khả dụng: <span id="payPoints" class="font-bold">0</span></div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="usePoints" class="w-5 h-5"> Dùng điểm</label>
+                    </div>
+                </div>
+                <div id="pointsDeduction" class="text-sm flex justify-between bg-white p-2 rounded border border-yellow-200 hidden">
+                    <span id="pointsUsedLabel">Sử dụng 0 điểm</span>
+                    <span id="pointsDiscount" class="font-bold text-red-600">- 0₫</span>
+                </div>
+            </div>
+
+            <div class="font-bold mb-3">Chọn hình thức thanh toán</div>
+            <div class="grid grid-cols-1 gap-3">
+                <label class="flex items-center gap-3 border p-3 rounded"><input type="radio" name="pay" value="cod" class="w-5 h-5"> Thanh toán khi nhận hàng (COD)</label>
+                <label class="flex items-center gap-3 border p-3 rounded"><input type="radio" name="pay" value="vnpay" class="w-5 h-5" checked> VNPAY-QR</label>
+                <label class="flex items-center gap-3 border p-3 rounded"><input type="radio" name="pay" value="card" class="w-5 h-5"> Thẻ ngân hàng</label>
+            </div>
+        </section>
+
+        <aside class="col-span-1 bg-white rounded-xl shadow p-6">
+            <h3 id="orderCount" class="font-bold mb-4">Đơn hàng</h3>
+            <div id="paySummary" class="text-sm text-gray-400">Đang tải...</div>
+            <button id="confirmBtn" onclick="placeOrder()" class="block mt-6 w-full bg-black text-[#ffd400] text-center py-3 rounded font-bold">XÁC NHẬN</button>
+        </aside>
+    </main>
+    <script src="/Demo-main/backend/assets/api.js"></script>
+    <script>
+    let cartTotal = 0, userPoints = 0, pointValue = 1000;
+    (async function() {
+        try {
+            const me = await apiCall('/auth/me.php?role=customer');
+            if (me.success) {
+                userPoints = me.data.available_points || 0;
+                document.getElementById('headerName').textContent = me.data.full_name;
+                document.getElementById('payTier').textContent = (me.data.tier_name || 'Member') + ' Member';
+                document.getElementById('payPoints').textContent = formatPoints(userPoints);
+            }
+        } catch(e) {}
+        try {
+            const cart = await Cart.get();
+            if (cart.success && cart.data.items) {
+                cartTotal = 0;
+                cart.data.items.forEach(i => cartTotal += i.price * i.quantity);
+                document.getElementById('orderCount').textContent = `Đơn hàng (${cart.data.items.length})`;
+                updateSummary();
+            }
+        } catch(e) {}
+    })();
+    document.getElementById('usePoints').addEventListener('change', updateSummary);
+    function updateSummary() {
+        const use = document.getElementById('usePoints').checked;
+        const maxPointDiscount = Math.floor(cartTotal * 0.5);
+        const pointDiscount = use ? Math.min(userPoints * pointValue, maxPointDiscount) : 0;
+        const pointsUsed = Math.floor(pointDiscount / pointValue);
+        const deductEl = document.getElementById('pointsDeduction');
+        if (use && pointDiscount > 0) {
+            deductEl.classList.remove('hidden');
+            document.getElementById('pointsUsedLabel').textContent = `Sử dụng ${formatPoints(pointsUsed)} điểm`;
+            document.getElementById('pointsDiscount').textContent = `- ${formatMoney(pointDiscount)}`;
+        } else { deductEl.classList.add('hidden'); }
+        const finalTotal = cartTotal - pointDiscount;
+        document.getElementById('paySummary').innerHTML = `
+            <div class="flex justify-between mb-2"><span>Tạm tính</span><span class="font-bold">${formatMoney(cartTotal)}</span></div>
+            <div class="flex justify-between mb-2"><span>Phí vận chuyển</span><span>Miễn phí</span></div>
+            ${pointDiscount > 0 ? `<div class="mt-2 border rounded p-3 bg-red-50 flex justify-between"><span>Dùng điểm</span><span class="font-bold text-red-600">- ${formatMoney(pointDiscount)}</span></div>` : ''}
+            <div class="mt-4 border-t pt-4 flex justify-between items-center"><span class="font-bold">Tổng</span><span class="text-2xl font-black text-red-600">${formatMoney(finalTotal)}</span></div>`;
+    }
+    async function placeOrder() {
+        const btn = document.getElementById('confirmBtn');
+        btn.disabled = true; btn.textContent = 'Đang xử lý...';
+        const info = JSON.parse(sessionStorage.getItem('checkout_info') || '{}');
+        const usePoints = document.getElementById('usePoints').checked;
+        const pay = document.querySelector('input[name="pay"]:checked');
+        try {
+            const res = await Orders.create({
+                delivery_name: info.name,
+                delivery_phone: info.phone,
+                delivery_address: `${info.address}, ${info.city}`,
+                note: info.note,
+                use_points: usePoints,
+                payment_method: pay ? pay.value : 'cod'
+            });
+            if (res.success) {
+                sessionStorage.setItem('last_order', JSON.stringify(res.data));
+                sessionStorage.removeItem('checkout_info');
+                window.location.href = 'checkout_success.html';
+            } else { alert(res.message || 'Đặt hàng thất bại'); }
+        } catch(e) { alert('Lỗi kết nối server'); }
+        btn.disabled = false; btn.textContent = 'XÁC NHẬN';
+    }
+    </script>
+</body>
+</html>
+
+
+
+
+
+

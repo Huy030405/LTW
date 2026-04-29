@@ -1,0 +1,129 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Sản phẩm - Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="../backend/assets/api.js"></script>
+    <script src="../backend/assets/admin-guard.js"></script>
+</head>
+<body class="bg-gray-100 font-sans text-sm">
+<div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-[#202124] text-white flex flex-col shrink-0">
+            <div class="h-16 flex items-center justify-center font-bold text-[#ffd400] text-xl border-b border-gray-700">MWG ADMIN</div>
+            <nav class="flex-1 py-4 space-y-1 overflow-y-auto">
+                <a href="admin_dashboard.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-chart-pie w-6"></i> Dashboard</a>
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Quản lý</div>
+                <a href="admin_users.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-users w-6"></i> Khách hàng</a>
+                <a href="admin_orders.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-shopping-cart w-6"></i> Đơn hàng</a>
+                <a href="admin_products.html" class="flex items-center px-6 py-3 bg-[#ffd400]/10 text-[#ffd400] border-l-4 border-[#ffd400]"><i class="fas fa-mobile-alt w-6"></i> Sản phẩm</a>
+                <a href="admin_vouchers.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-ticket-alt w-6"></i> Voucher</a>
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Cấu hình Loyalty</div>
+                <a href="admin_config_rate.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-percentage w-6"></i> Tỷ lệ tích điểm</a>
+                <a href="admin_config_tier.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-crown w-6"></i> Hạng thành viên</a>
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Báo cáo</div>
+                <a href="admin_report_loyalty.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-chart-line w-6"></i> Hiệu quả Loyalty</a>
+                <a href="admin_report_revenue.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-coins w-6"></i> Doanh thu</a>
+            </nav>
+            <div class="p-4 border-t border-gray-700 bg-black/20 text-center"><a href="../5. Trang phụ/index.html" class="text-xs text-gray-500 hover:text-[#ffd400]"><i class="fas fa-arrow-left mr-1"></i> Sitemap</a></div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col overflow-hidden">
+            <header class="h-16 bg-white border-b flex items-center justify-between px-8 shrink-0">
+                <h1 class="text-xl font-bold text-gray-800">Danh mục Sản phẩm</h1>
+                <a href="admin_product_add.html" class="bg-[#ffd400] text-black px-4 py-2 rounded font-bold shadow hover:bg-yellow-400"><i class="fas fa-plus mr-2"></i> Thêm sản phẩm</a>
+            </header>
+
+            <div class="flex-1 overflow-y-auto p-8">
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-50 border-b text-gray-500 uppercase text-[11px] font-bold">
+                            <tr>
+                                <th class="p-4">Sản phẩm</th>
+                                <th class="p-4">Danh mục</th>
+                                <th class="p-4">Giá bán</th>
+                                <th class="p-4">Tồn kho</th>
+                                <th class="p-4">Loyalty Rate</th>
+                                <th class="p-4">Trạng thái</th>
+                                <th class="p-4"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsBody" class="divide-y divide-gray-100">
+                            <tr>
+                                <td colspan="7" class="p-4 text-center text-gray-500">Đang tải danh sách sản phẩm...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+<script>
+const productsBody = document.getElementById('productsBody');
+
+function statusVisual(status) {
+    const s = String(status || '').toLowerCase();
+    if (s === 'on_sale' || s === 'active') {
+        return { cls: 'bg-green-100 text-green-700', label: 'ĐANG BÁN' };
+    }
+    if (s === 'out_of_stock') {
+        return { cls: 'bg-yellow-100 text-yellow-700', label: 'HET HANG' };
+    }
+    return { cls: 'bg-gray-100 text-gray-500', label: 'NGUNG BAN' };
+}
+
+async function loadProducts() {
+    productsBody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-gray-500">Đang tải danh sách sản phẩm...</td></tr>';
+    try {
+        const res = await Admin.products();
+        if (!res.success) {
+            productsBody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-red-500">${res.message || 'Không tải được sản phẩm'}</td></tr>`;
+            return;
+        }
+
+        const products = res?.data?.products || [];
+        productsBody.innerHTML = '';
+
+        if (!products.length) {
+            productsBody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-gray-500">Chưa có sản phẩm</td></tr>';
+            return;
+        }
+
+        products.forEach(p => {
+            const s = statusVisual(p.status);
+            productsBody.innerHTML += `<tr>
+                <td class="p-4 flex items-center gap-3">
+                    <img src="${getProductImage(p.image_url, '100x100')}" onerror="handleProductImageError(this, '100x100')" class="w-10 h-10 object-cover rounded">
+                    <div>
+                        <div class="font-bold">${p.name || ''}</div>
+                        <div class="text-[11px] text-gray-400 font-mono">${p.sku || ''}</div>
+                    </div>
+                </td>
+                <td class="p-4">${p.category_name || ''}</td>
+                <td class="p-4 font-bold">${formatMoney(p.price || 0)}</td>
+                <td class="p-4 font-mono">${p.stock_quantity || 0}</td>
+                <td class="p-4"><span class="bg-blue-50 text-blue-700 px-2 rounded-full font-bold">x${p.loyalty_rate || '1.0'}</span></td>
+                <td class="p-4"><span class="${s.cls} px-2 py-0.5 rounded-full text-[10px] font-bold">${s.label}</span></td>
+                <td class="p-4 text-right"><a href="admin_product_add.html?id=${p.id}" class="text-gray-400 hover:text-blue-600"><i class="fas fa-edit"></i></a></td>
+            </tr>`;
+        });
+    } catch (e) {
+        console.error(e);
+        productsBody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-red-500">Lỗi kết nối server</td></tr>';
+    }
+}
+
+loadProducts();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+

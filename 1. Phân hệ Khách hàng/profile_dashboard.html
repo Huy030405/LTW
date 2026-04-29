@@ -1,0 +1,182 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Tài khoản của tôi - TGDĐ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .tgdd-header { background-color: #ffd400; }
+        .gold-card { background: linear-gradient(135deg, #FFD700 0%, #B8860B 100%); }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <a id="section1PortalBtn" href="/Demo-main/5. Trang phụ/index.html" style="position:fixed;right:14px;bottom:14px;z-index:9999;padding:9px 12px;background:#111;color:#ffd400;border:1px solid #ffd400;border-radius:10px;font:700 12px/1 Arial,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);">Trang phụ</a>
+<header class="tgdd-header h-[60px] sticky top-0 z-50 shadow-md">
+        <div class="container mx-auto max-w-6xl px-4 h-full flex items-center justify-between">
+            <a href="home.html" class="flex items-center gap-2 font-bold text-lg">
+                <span class="bg-black text-[#ffd400] p-1 rounded">MWG</span> Thegioididong
+            </a>
+            <div class="flex items-center gap-6 text-sm">
+                <a href="product_list.html" class="hover:text-white"><i class="fas fa-search"></i> Tìm kiếm</a>
+                <a href="cart.html" class="hover:text-white"><i class="fas fa-shopping-cart"></i> Giỏ hàng</a>
+                <div class="flex items-center gap-2 cursor-pointer" id="headerUserBlock">
+                    <div id="pdAvatar" class="w-8 h-8 bg-white rounded-full flex items-center justify-center font-bold text-yellow-600 overflow-hidden cursor-pointer" onclick="document.getElementById('avatarInput').click()">?</div>
+                    <span id="pdHeaderName" class="font-bold">...</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto max-w-6xl mt-6 px-4 pb-10">
+        <div class="flex gap-6">
+            
+            <aside class="w-1/4 bg-white rounded-lg shadow-sm h-fit p-4 hidden md:block">
+                <div class="flex items-center gap-3 mb-6 border-b pb-4">
+                    <div class="relative group cursor-pointer" onclick="document.getElementById('avatarInput').click()">
+                        <div id="sideAvatar" class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center text-xl font-bold text-gray-500 overflow-hidden">?</div>
+                        <div class="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+                            <i class="fas fa-camera text-white text-sm"></i>
+                        </div>
+                    </div>
+                    <input type="file" id="avatarInput" accept="image/*" class="hidden" onchange="uploadAvatar(this)">
+                    <div>
+                        <div id="sideName" class="font-bold">...</div>
+                        <div id="sideTier" class="text-xs text-gray-500">...</div>
+                    </div>
+                </div>
+                <ul class="space-y-1 text-sm text-gray-600">
+                    <li><a href="profile_dashboard.html" class="block p-3 bg-yellow-50 text-black font-bold rounded"><i class="fas fa-crown w-6 text-[#ffd400]"></i> Tổng quan Loyalty</a></li>
+                    <li><a href="profile_info.html" class="block p-3 hover:bg-gray-50 rounded transition"><i class="fas fa-user-edit w-6"></i> Thông tin cá nhân</a></li>
+                    <li><a href="profile_history.html" class="block p-3 hover:bg-gray-50 rounded transition"><i class="fas fa-history w-6"></i> Lịch sử đơn hàng</a></li>
+                    <li><a href="profile_wallet.html" class="block p-3 hover:bg-gray-50 rounded transition"><i class="fas fa-wallet w-6"></i> Ví điểm & Giao dịch</a></li>
+                    <li><a href="profile_vouchers.html" class="block p-3 hover:bg-gray-50 rounded transition"><i class="fas fa-ticket-alt w-6"></i> Kho Voucher</a></li>
+                    <li><a href="profile_address.html" class="block p-3 hover:bg-gray-50 rounded transition"><i class="fas fa-map-marker-alt w-6"></i> Sổ địa chỉ</a></li>
+                    <li class="border-t pt-2 mt-2"><a href="#" onclick="doLogout()" class="block p-3 text-red-600 hover:bg-red-50 rounded transition"><i class="fas fa-sign-out-alt w-6"></i> Đăng xuất</a></li>
+                </ul>
+            </aside>
+
+            <main class="flex-1 space-y-6">
+                
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h2 class="text-xl font-bold mb-4">Thông tin hạng thành viên</h2>
+                    <div class="flex flex-col md:flex-row gap-6 items-center">
+                        <div class="gold-card w-full md:w-80 h-48 rounded-xl p-6 text-white shadow-lg relative overflow-hidden flex-shrink-0">
+                            <div class="absolute -right-4 -top-4 opacity-20"><i class="fas fa-crown text-9xl"></i></div>
+                            <div class="relative z-10 flex flex-col h-full justify-between">
+                                <div class="flex justify-between items-center">
+                                    <span id="cardTier" class="bg-black/20 px-2 py-1 rounded text-xs font-bold uppercase">...</span>
+                                    <i class="fas fa-wifi rotate-90"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm opacity-90">Điểm tích lũy</div>
+                                    <div id="cardPoints" class="text-3xl font-bold">0</div>
+                                </div>
+                                <div class="text-sm font-mono tracking-widest">**** **** **** 8899</div>
+                            </div>
+                        </div>
+
+                        <div class="flex-1 w-full">
+                            <div class="flex justify-between mb-2">
+                                <span id="progressLabel" class="font-bold text-gray-700">Tiến độ thăng hạng</span>
+                                <span id="progressPct" class="text-blue-600 font-bold">0%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-4">
+                                <div id="progressBar" class="bg-[#ffd400] h-2.5 rounded-full" style="width: 0%"></div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 text-sm">
+                                <div class="bg-gray-50 p-3 rounded border">
+                                    <div class="text-gray-500">Đã chi tiêu năm nay</div>
+                                    <div id="yearSpending" class="font-bold text-lg">0₫</div>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded border">
+                                    <div class="text-gray-500">Cần thêm để lên hạng</div>
+                                    <div id="needMore" class="font-bold text-lg text-red-500">0₫</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 flex items-center gap-4">
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center text-green-600"><i class="fas fa-coins text-xl"></i></div>
+                        <div>
+                            <div class="text-sm text-gray-500">Tổng điểm đã tích</div>
+                            <div id="statTotalPts" class="font-bold text-lg">0</div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 flex items-center gap-4">
+                        <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center text-red-600"><i class="fas fa-shopping-bag text-xl"></i></div>
+                        <div>
+                            <div class="text-sm text-gray-500">Đơn hàng đã mua</div>
+                            <div id="statOrders" class="font-bold text-lg">0</div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 flex items-center gap-4">
+                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600"><i class="fas fa-gift text-xl"></i></div>
+                        <div>
+                            <div class="text-sm text-gray-500">Voucher khả dụng</div>
+                            <div id="statVouchers" class="font-bold text-lg">0</div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+    <script src="/Demo-main/backend/assets/api.js"></script>
+    <script>
+    async function doLogout() { await Auth.logout(); window.location.href = 'login.html'; }
+    async function uploadAvatar(input) {
+        if (!input.files || !input.files[0]) return;
+        const file = input.files[0];
+        if (file.size > 5 * 1024 * 1024) { alert('Ảnh tối đa 5MB'); return; }
+        try {
+            const res = await Profile.uploadAvatar(file);
+            if (res.success) {
+                setAvatar(document.getElementById('pdAvatar'), res.data.avatar, '');
+                setAvatar(document.getElementById('sideAvatar'), res.data.avatar, '');
+            } else { alert(res.message || 'Upload thất bại'); }
+        } catch(e) { alert('Lỗi kết nối'); }
+    }
+    (async function() {
+        try {
+            const me = await apiCall('/auth/me.php?role=customer');
+            if (!me.success) { window.location.href = 'login.html'; return; }
+            const u = me.data;
+            const initial = u.full_name.charAt(0);
+            setAvatar(document.getElementById('pdAvatar'), u.avatar, u.full_name);
+            document.getElementById('pdHeaderName').textContent = u.full_name;
+            setAvatar(document.getElementById('sideAvatar'), u.avatar, u.full_name);
+            document.getElementById('sideName').textContent = u.full_name;
+            document.getElementById('sideTier').textContent = (u.tier_name || 'Member') + ' Member';
+            document.getElementById('cardTier').textContent = (u.tier_name || 'Member') + ' Member';
+            document.getElementById('cardPoints').textContent = formatPoints(u.available_points || 0);
+            document.getElementById('statTotalPts').textContent = formatPoints(u.total_points_earned || 0);
+            const spending = u.year_spending || 0;
+            document.getElementById('yearSpending').textContent = formatMoney(spending);
+            const nextThreshold = u.next_tier ? u.next_tier.min_annual_spending : 50000000;
+            const pct = Math.min(100, Math.round(spending / nextThreshold * 100));
+            document.getElementById('progressPct').textContent = pct + '%';
+            document.getElementById('progressBar').style.width = pct + '%';
+            document.getElementById('needMore').textContent = formatMoney(Math.max(0, nextThreshold - spending));
+        } catch(e) { window.location.href = 'login.html'; }
+        try {
+            const orders = await Orders.list();
+            if (orders.success) document.getElementById('statOrders').textContent = orders.data.orders ? orders.data.orders.length : 0;
+        } catch(e) {}
+        try {
+            const vouchers = await Vouchers.list();
+            if (vouchers.success) document.getElementById('statVouchers').textContent = vouchers.data.vouchers ? vouchers.data.vouchers.length : 0;
+        } catch(e) {}
+    })();
+    </script>
+</body>
+</html>
+
+
+
+
+
+

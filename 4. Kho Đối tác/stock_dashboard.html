@@ -1,0 +1,189 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Kho - TGDĐ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="../backend/assets/api.js"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 font-sans">
+<div class="flex h-screen overflow-hidden">
+        <aside class="w-64 bg-black border-r border-gray-800 flex flex-col">
+            <div class="h-16 flex items-center justify-center font-bold text-[#ffd400] text-xl border-b border-gray-800">
+                <i class="fas fa-warehouse mr-2"></i> KHO TỔNG
+            </div>
+            <nav class="flex-1 py-4 space-y-1">
+                <a href="stock_dashboard.html" class="flex items-center px-6 py-3 bg-[#ffd400]/10 text-[#ffd400] border-l-4 border-[#ffd400]"><i class="fas fa-chart-pie w-6"></i> Tổng quan</a>
+                <a href="stock_import.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-gray-800"><i class="fas fa-dolly w-6"></i> Nhập hàng</a>
+                <a href="stock_check.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-gray-800"><i class="fas fa-clipboard-check w-6"></i> Kiểm kê</a>
+                
+                <div class="text-[10px] font-bold text-gray-600 uppercase px-6 pt-4 pb-2 tracking-widest">Đối tác</div>
+                <a href="supplier_list.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-gray-800"><i class="fas fa-truck w-6"></i> Nhà cung cấp</a>
+                <a href="supplier_add.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-gray-800"><i class="fas fa-plus-square w-6"></i> Thêm NCC</a>
+            </nav>
+            <div class="p-4 border-t border-gray-800 text-center">
+                <a href="../5. Trang phụ/index.html" class="text-xs text-gray-500 hover:text-[#ffd400]"><i class="fas fa-arrow-left mr-1"></i> Sitemap</a>
+            </div>
+        </aside>
+
+        <main class="flex-1 p-6 overflow-y-auto">
+            <header class="flex justify-between items-center mb-8">
+                <div>
+                    <h1 class="text-2xl font-bold">Tổng quan Tồn kho (Kho HCM)</h1>
+                    <p id="updatedAt" class="text-gray-400 text-sm">Cập nhật: --</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div id="lowStockWarning" class="bg-gray-800 px-3 py-1 rounded text-sm text-yellow-500 border border-yellow-600">
+                        <i class="fas fa-exclamation-triangle"></i> Cảnh báo: đang tải...
+                    </div>
+                    <div id="headerAvatar" class="h-8 w-8 rounded-full border border-gray-700 bg-gray-700 flex items-center justify-center font-bold text-yellow-500 text-sm overflow-hidden">?</div>
+                </div>
+            </header>
+
+            <div id="pageNotice" class="hidden mb-6 rounded border px-4 py-3 text-sm"></div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-gray-800 p-5 rounded border-t-4 border-blue-500 shadow-lg">
+                    <div class="text-gray-400 text-xs uppercase font-bold">Tổng sản phẩm</div>
+                    <div id="cardTotalProducts" class="text-3xl font-bold mt-2">--</div>
+                    <div id="cardTotalStockMeta" class="text-xs text-gray-500 mt-1">Đang tải...</div>
+                </div>
+                <div class="bg-gray-800 p-5 rounded border-t-4 border-red-500 shadow-lg">
+                    <div class="text-gray-400 text-xs uppercase font-bold">Cần nhập gấp</div>
+                    <div id="cardLowStock" class="text-3xl font-bold mt-2 text-red-500">--</div>
+                    <div class="text-xs text-gray-500 mt-1">Dưới định mức tối thiểu</div>
+                </div>
+                <div class="bg-gray-800 p-5 rounded border-t-4 border-[#ffd400] shadow-lg">
+                    <div class="text-gray-400 text-xs uppercase font-bold">Chờ nhập kho</div>
+                    <div id="cardPendingImports" class="text-3xl font-bold mt-2 text-[#ffd400]">--</div>
+                    <div class="text-xs text-gray-500 mt-1">Phiếu đang xử lý</div>
+                </div>
+                 <div class="bg-gray-800 p-5 rounded border-t-4 border-green-500 shadow-lg">
+                    <div class="text-gray-400 text-xs uppercase font-bold">Giá trị tồn</div>
+                    <div id="cardInventoryValue" class="text-3xl font-bold mt-2 text-green-500">--</div>
+                    <div class="text-xs text-gray-500 mt-1">VNĐ (theo giá bán)</div>
+                </div>
+            </div>
+
+            <div class="bg-gray-800 rounded border border-gray-700 overflow-hidden">
+                <div class="p-4 border-b border-gray-700 flex justify-between items-center">
+                    <h3 class="font-bold text-[#ffd400]">Cảnh báo tồn kho thấp (Low Stock)</h3>
+                    <button class="text-xs bg-gray-700 px-2 py-1 rounded hover:bg-gray-600">Xem tất cả</button>
+                </div>
+                <table class="w-full text-left text-sm text-gray-300">
+                    <thead class="bg-black text-gray-500 uppercase text-xs">
+                        <tr>
+                            <th class="p-4">Mã SKU</th>
+                            <th class="p-4">Tên sản phẩm</th>
+                            <th class="p-4 text-center">Tồn hiện tại</th>
+                            <th class="p-4 text-center">Định mức Min</th>
+                            <th class="p-4 text-right">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lowStockBody" class="divide-y divide-gray-700">
+                        <tr>
+                            <td colspan="5" class="p-4 text-center text-gray-500">Đang tải dữ liệu tồn kho...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+<script>
+const pageNotice = document.getElementById('pageNotice');
+const lowStockBody = document.getElementById('lowStockBody');
+
+function showNotice(message, type = 'error') {
+    const cls = type === 'error'
+        ? 'border-red-600 bg-red-900/20 text-red-300'
+        : 'border-blue-600 bg-blue-900/20 text-blue-200';
+    pageNotice.className = `mb-6 rounded border px-4 py-3 text-sm ${cls}`;
+    pageNotice.textContent = message;
+}
+
+function hideNotice() {
+    pageNotice.className = 'hidden mb-6 rounded border px-4 py-3 text-sm';
+    pageNotice.textContent = '';
+}
+
+function setLoadingState() {
+    lowStockBody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-gray-500">Đang tải dữ liệu tồn kho...</td></tr>';
+    document.getElementById('cardTotalProducts').textContent = '--';
+    document.getElementById('cardLowStock').textContent = '--';
+    document.getElementById('cardPendingImports').textContent = '--';
+    document.getElementById('cardInventoryValue').textContent = '--';
+    document.getElementById('cardTotalStockMeta').textContent = 'Đang tải...';
+    document.getElementById('lowStockWarning').innerHTML = '<i class="fas fa-exclamation-triangle"></i> Cảnh báo: đang tải...';
+}
+
+function renderLowStock(items) {
+    if (!items.length) {
+        lowStockBody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-gray-500">Không có sản phẩm nào dưới ngưỡng tồn tối thiểu.</td></tr>';
+        return;
+    }
+
+    lowStockBody.innerHTML = items.map(item => {
+        const qty = Number(item.quantity || 0);
+        const min = Number(item.min_threshold || 0);
+        const isCritical = qty <= Math.max(1, Math.floor(min / 2));
+        return `<tr class="hover:bg-gray-700 transition">
+            <td class="p-4 font-mono text-[#ffd400]">${item.sku || '-'}</td>
+            <td class="p-4 font-bold text-white">${item.name || '-'}</td>
+            <td class="p-4 text-center ${isCritical ? 'text-red-500 bg-red-900/20' : 'text-yellow-500 bg-yellow-900/20'} font-bold">${formatPoints(qty)}</td>
+            <td class="p-4 text-center">${formatPoints(min)}</td>
+            <td class="p-4 text-right"><a href="stock_import.html" class="bg-[#ffd400] text-black px-3 py-1.5 rounded text-xs font-bold hover:bg-yellow-500">Nhập ngay</a></td>
+        </tr>`;
+    }).join('');
+}
+
+async function loadUser() {
+    try {
+        const me = await Auth.me();
+        if (me.success) {
+            const u = me.data || {};
+            setAvatar(document.getElementById('headerAvatar'), u.avatar, u.full_name);
+        }
+    } catch (e) {
+        // Ignore user info failure.
+    }
+}
+
+async function loadDashboard() {
+    setLoadingState();
+    hideNotice();
+
+    try {
+        const res = await Stock.dashboard();
+        if (!res.success || !res.data) {
+            showNotice(res.message || 'Không tải được dữ liệu tổng quan kho.');
+            lowStockBody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-red-400">Không tải được danh sách tồn kho thấp.</td></tr>';
+            return;
+        }
+
+        const overview = res.data.overview || {};
+        const lowStock = Array.isArray(res.data.low_stock) ? res.data.low_stock : [];
+
+        document.getElementById('updatedAt').textContent = `Cập nhật: ${new Date().toLocaleString('vi-VN')}`;
+        document.getElementById('cardTotalProducts').textContent = formatPoints(overview.total_products || 0);
+        document.getElementById('cardTotalStockMeta').textContent = `Tổng số lượng tồn: ${formatPoints(overview.total_stock || 0)}`;
+        document.getElementById('cardLowStock').textContent = formatPoints(overview.critical_stock_count || 0);
+        document.getElementById('cardPendingImports').textContent = formatPoints(overview.pending_imports || 0);
+        document.getElementById('cardInventoryValue').textContent = formatMoney(overview.inventory_value || 0);
+        document.getElementById('lowStockWarning').innerHTML = `<i class="fas fa-exclamation-triangle"></i> Cảnh báo: ${formatPoints(overview.critical_stock_count || 0)} mã sắp hết`;
+
+        renderLowStock(lowStock);
+    } catch (error) {
+        showNotice('Lỗi kết nối server khi tải dashboard kho.');
+        lowStockBody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-red-400">Lỗi kết nối server.</td></tr>';
+    }
+}
+
+loadUser();
+loadDashboard();
+</script>
+</body>
+</html>
+
+

@@ -1,0 +1,107 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Thông tin giao hàng - TGDĐ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50 font-sans text-gray-800">
+    <a id="section1PortalBtn" href="/Demo-main/5. Trang phụ/index.html" style="position:fixed;right:14px;bottom:14px;z-index:9999;padding:9px 12px;background:#111;color:#ffd400;border:1px solid #ffd400;border-radius:10px;font:700 12px/1 Arial,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);">Trang phụ</a>
+<header class="bg-[#ffd400]">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center gap-6">
+            <a href="home.html" class="flex items-center gap-3"><div class="font-bold">MWG</div><div class="font-semibold">Thegioididong</div></a>
+            <div class="flex-1"><div class="max-w-2xl mx-auto"><input placeholder="Tìm sản phẩm..." class="w-full rounded-full px-4 py-2 border"/></div></div>
+            <nav class="flex items-center gap-6"><a href="cart.html">Giỏ hàng</a><a href="profile_dashboard.html" id="headerName">...</a></nav>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-6 py-12">
+        <div class="grid grid-cols-3 gap-6">
+            <section class="col-span-2 bg-white rounded-xl shadow p-6">
+                <h2 class="text-xl font-bold mb-4">Thông tin giao hàng</h2>
+                <form id="checkoutForm" onsubmit="return false;" class="grid grid-cols-2 gap-4">
+                    <div class="col-span-2">
+                        <label class="text-sm text-gray-600">Họ tên</label>
+                        <input id="coName" class="w-full border rounded px-3 py-2" />
+                    </div>
+                    <div>
+                        <label class="text-sm text-gray-600">Số điện thoại</label>
+                        <input id="coPhone" class="w-full border rounded px-3 py-2" />
+                    </div>
+                    <div>
+                        <label class="text-sm text-gray-600">Tỉnh/Thành phố</label>
+                        <select id="coCity" class="w-full border rounded px-3 py-2"><option>Hồ Chí Minh</option><option>Hà Nội</option><option>Đà Nẵng</option></select>
+                    </div>
+                    <div class="col-span-2">
+                        <label class="text-sm text-gray-600">Địa chỉ chi tiết</label>
+                        <input id="coAddress" class="w-full border rounded px-3 py-2" />
+                    </div>
+                    <div class="col-span-2">
+                        <label class="text-sm text-gray-600">Ghi chú</label>
+                        <textarea id="coNote" class="w-full border rounded px-3 py-2" rows="3"></textarea>
+                    </div>
+                    <div class="col-span-2">
+                        <button type="submit" class="w-full bg-black text-[#ffd400] py-3 rounded font-bold">Tiếp tục đến thanh toán</button>
+                    </div>
+                </form>
+            </section>
+
+            <aside class="col-span-1 bg-white rounded-xl shadow p-6">
+                <h3 class="font-bold mb-4">Tóm tắt đơn hàng</h3>
+                <div id="coSummary" class="text-sm text-gray-400">Đang tải...</div>
+            </aside>
+        </div>
+    </main>
+    <script src="/Demo-main/backend/assets/api.js"></script>
+    <script>
+    (async function() {
+        // Pre-fill user info
+        try {
+            const me = await apiCall('/auth/me.php?role=customer');
+            if (me.success) {
+                document.getElementById('headerName').textContent = me.data.full_name;
+                document.getElementById('coName').value = me.data.full_name || '';
+                document.getElementById('coPhone').value = me.data.phone || '';
+            }
+        } catch(e) {}
+        // Load cart summary
+        try {
+            const cart = await Cart.get();
+            if (cart.success && cart.data.items && cart.data.items.length) {
+                let total = 0;
+                cart.data.items.forEach(i => total += i.price * i.quantity);
+                document.getElementById('coSummary').innerHTML = `
+                    <div class="flex justify-between mb-2"><span>Tạm tính (${cart.data.items.length} SP)</span><span class="font-bold">${formatMoney(total)}</span></div>
+                    <div class="border-t mt-4 pt-4 flex justify-between items-center"><span class="font-bold">Tổng</span><span class="text-xl font-black text-red-600">${formatMoney(total)}</span></div>`;
+            }
+        } catch(e) {}
+    })();
+    document.getElementById('checkoutForm').addEventListener('submit', function() {
+        const name = document.getElementById('coName').value.trim();
+        const phone = document.getElementById('coPhone').value.trim();
+        const address = document.getElementById('coAddress').value.trim();
+        if (!name || !phone || !address) {
+            alert('Vui lòng điền đầy đủ Họ tên, SĐT và Địa chỉ');
+            return;
+        }
+        const info = {
+            name: name,
+            phone: phone,
+            city: document.getElementById('coCity').value,
+            address: address,
+            note: document.getElementById('coNote').value
+        };
+        sessionStorage.setItem('checkout_info', JSON.stringify(info));
+        window.location.href = 'checkout_payment.html';
+    });
+    </script>
+</body>
+</html>
+
+
+
+
+
+

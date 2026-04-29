@@ -1,0 +1,236 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiểm tra tồn kho - Hệ thống PTTKHT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="../backend/assets/api.js"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 font-sans">
+<div class="flex h-screen overflow-hidden">
+                <!-- Sidebar -->
+        <aside class="w-64 bg-black/50 backdrop-blur-md border-r border-gray-800 flex flex-col h-full shrink-0">
+            <div class="p-6 border-b border-gray-800 flex items-center gap-3">
+                <div class="w-10 h-10 bg-[#ffd400] rounded-lg flex items-center justify-center text-black font-bold text-xl">
+                    <i class="fas fa-warehouse text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg tracking-tight">LOGI-TECH</h1>
+                    <p class="text-[10px] text-gray-500 uppercase tracking-[2px]">Warehouse Mgmt</p>
+                </div>
+            </div>
+            
+            <nav class="flex-1 py-4 space-y-1 overflow-y-auto custom-scrollbar">
+                <div class="px-6 pb-2 text-[10px] font-bold text-gray-600 uppercase tracking-widest">Hệ thống</div>
+                <a href="stock_dashboard.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5 transition-all group">
+                    <i class="fas fa-chart-pie w-6 group-hover:text-[#ffd400]"></i> <span>Tổng quan</span>
+                </a>
+                <a href="stock_import.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5 transition-all group">
+                    <i class="fas fa-dolly w-6 group-hover:text-[#ffd400]"></i> <span>Nhập hàng</span>
+                </a>
+                <a href="stock_check.html" class="flex items-center px-6 py-3 bg-[#ffd400]/10 text-[#ffd400] border-l-4 border-[#ffd400] hover:text-white hover:bg-white/5 transition-all group">
+                    <i class="fas fa-clipboard-check w-6 group-hover:text-[#ffd400]"></i> <span>Kiểm kê</span>
+                </a>
+                
+                <div class="px-6 pt-6 pb-2 text-[10px] font-bold text-gray-600 uppercase tracking-widest">Đối tác</div>
+                <a href="supplier_list.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5 transition-all group">
+                    <i class="fas fa-truck-loading w-6 group-hover:text-[#ffd400]"></i> <span>Nhà cung cấp</span>
+                </a>
+                <a href="supplier_add.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5 transition-all group">
+                    <i class="fas fa-plus-square w-6 group-hover:text-[#ffd400]"></i> <span>Thêm NCC mới</span>
+                </a>
+            </nav>
+
+            <div class="p-4 border-t border-gray-800 bg-black/20">
+                <div class="flex items-center gap-3 mb-4 px-2">
+                    <div id="sideAvatar" class="w-10 h-10 rounded-full border-2 border-gray-700 bg-gray-700 flex items-center justify-center font-bold text-yellow-500 overflow-hidden">?</div>
+                    <div class="overflow-hidden">
+                        <p id="sideName" class="text-sm font-medium truncate">...</p>
+                        <p class="text-[10px] text-[#ffd400]">Quản lý kho</p>
+                    </div>
+                </div>
+                <a href="../5. Trang phụ/index.html" class="flex items-center justify-center gap-2 w-full py-2 bg-gray-800 hover:bg-gray-700 rounded-lg text-xs transition-colors text-white">
+                    <i class="fas fa-sign-out-alt"></i> Quay lại Sitemap
+                </a>
+            </div>
+        </aside>
+        <main class="flex-1 overflow-y-auto p-4 md:p-8 bg-gray-900 border-l border-gray-800">
+            <div class="max-w-6xl mx-auto">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold">Kiểm tra tồn kho</h2>
+                    <p class="text-gray-400">Tra cứu tồn kho theo sản phẩm, SKU và danh mục</p>
+                </div>
+
+                <div class="mb-4 grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="md:col-span-2 relative">
+                        <i class="fas fa-search text-gray-500 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                        <input id="stockSearchInput" type="text" placeholder="Nhập tên sản phẩm hoặc SKU" class="w-full bg-gray-800 border border-gray-700 rounded-lg pl-11 pr-4 py-2.5 outline-none focus:border-[#ffd400] text-white">
+                    </div>
+                    <div class="flex gap-2">
+                        <select id="categoryFilter" class="flex-1 bg-gray-800 border border-gray-700 rounded-lg px-3 py-2.5 outline-none focus:border-[#ffd400] text-white">
+                            <option value="">Tất cả danh mục</option>
+                        </select>
+                        <button id="btnReloadStock" class="px-4 bg-[#ffd400] text-black font-bold rounded-lg text-sm hover:bg-yellow-400">
+                            <i class="fas fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="stockNotice" class="hidden mb-4 rounded border px-4 py-3 text-sm"></div>
+
+                <div class="bg-gray-800/50 border border-gray-700 rounded-2xl overflow-hidden">
+                    <div class="p-6 border-b border-gray-700 flex justify-between items-center bg-black/10">
+                        <h3 class="font-bold">Danh sách tồn kho</h3>
+                        <span id="stockCountText" class="text-xs text-gray-400">0 sản phẩm</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-black/20 text-xs text-gray-500 uppercase">
+                                <tr>
+                                    <th class="px-6 py-4">SKU</th>
+                                    <th class="px-6 py-4">Sản phẩm</th>
+                                    <th class="px-6 py-4">Danh mục</th>
+                                    <th class="px-6 py-4 text-center">Tồn hiện tại</th>
+                                    <th class="px-6 py-4 text-center">Ngưỡng tối thiểu</th>
+                                    <th class="px-6 py-4">Vị trí kho</th>
+                                    <th class="px-6 py-4 text-center">Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stockCheckBody" class="divide-y divide-gray-700 text-sm">
+                                <tr>
+                                    <td colspan="7" class="px-6 py-4 text-center text-gray-500">Đang tải dữ liệu tồn kho...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+<script>
+const stockBody = document.getElementById('stockCheckBody');
+const stockNotice = document.getElementById('stockNotice');
+const stockCountText = document.getElementById('stockCountText');
+const searchInput = document.getElementById('stockSearchInput');
+const categoryFilter = document.getElementById('categoryFilter');
+let knownCategories = [];
+
+function showNotice(message, type = 'error') {
+    const cls = type === 'error'
+        ? 'border-red-600 bg-red-900/20 text-red-300'
+        : 'border-blue-600 bg-blue-900/20 text-blue-200';
+    stockNotice.className = `mb-4 rounded border px-4 py-3 text-sm ${cls}`;
+    stockNotice.textContent = message;
+}
+
+function hideNotice() {
+    stockNotice.className = 'hidden mb-4 rounded border px-4 py-3 text-sm';
+    stockNotice.textContent = '';
+}
+
+function renderRows(items) {
+    stockCountText.textContent = `${formatPoints(items.length)} sản phẩm`;
+
+    if (!items.length) {
+        stockBody.innerHTML = '<tr><td colspan="7" class="px-6 py-4 text-center text-gray-500">Không có dữ liệu phù hợp với bộ lọc hiện tại.</td></tr>';
+        return;
+    }
+
+    stockBody.innerHTML = items.map(item => {
+        const qty = Number(item.quantity || 0);
+        const min = Number(item.min_threshold || 0);
+        const low = Number(item.is_low_stock || 0) === 1;
+        const badgeClass = low ? 'bg-red-500/10 text-red-400' : 'bg-green-500/10 text-green-400';
+        const badgeText = low ? 'THẤP' : 'ỔN ĐỊNH';
+
+        return `<tr class="hover:bg-white/5 transition-colors">
+            <td class="px-6 py-4 font-mono text-[#ffd400]">${item.sku || '-'}</td>
+            <td class="px-6 py-4 text-white font-medium">${item.name || '-'}</td>
+            <td class="px-6 py-4 text-gray-300">${item.category_name || '-'}</td>
+            <td class="px-6 py-4 text-center ${low ? 'text-red-400' : 'text-white'} font-bold">${formatPoints(qty)}</td>
+            <td class="px-6 py-4 text-center text-gray-300">${formatPoints(min)}</td>
+            <td class="px-6 py-4 text-gray-400">${item.warehouse_location || '-'}</td>
+            <td class="px-6 py-4 text-center"><span class="px-2 py-1 ${badgeClass} rounded text-[10px] font-bold">${badgeText}</span></td>
+        </tr>`;
+    }).join('');
+}
+
+function updateCategoryOptions(items) {
+    const categories = Array.from(new Set((items || [])
+        .map(item => ({ name: item.category_name, slug: item.category_slug }))
+        .filter(cat => cat.name && cat.slug)
+        .map(cat => JSON.stringify(cat))))
+        .map(raw => JSON.parse(raw))
+        .sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+
+    if (!categories.length || JSON.stringify(categories) === JSON.stringify(knownCategories)) {
+        return;
+    }
+
+    knownCategories = categories;
+    const current = categoryFilter.value;
+    categoryFilter.innerHTML = '<option value="">Tất cả danh mục</option>' + categories
+        .map(cat => `<option value="${cat.slug}">${cat.name}</option>`)
+        .join('');
+    categoryFilter.value = current;
+}
+
+async function loadUser() {
+    try {
+        const me = await Auth.me();
+        if (me.success) {
+            const user = me.data || {};
+            document.getElementById('sideName').textContent = user.full_name || 'Quản lý kho';
+            setAvatar(document.getElementById('sideAvatar'), user.avatar, user.full_name);
+        }
+    } catch (e) {
+        // Ignore user info failure.
+    }
+}
+
+async function loadStockData() {
+    hideNotice();
+    stockBody.innerHTML = '<tr><td colspan="7" class="px-6 py-4 text-center text-gray-500">Đang tải dữ liệu tồn kho...</td></tr>';
+
+    try {
+        const params = {
+            search: searchInput.value.trim(),
+            category: categoryFilter.value,
+        };
+
+        const res = await Stock.check(params);
+        if (!res.success) {
+            showNotice(res.message || 'Không tải được dữ liệu kiểm tra tồn kho.');
+            stockBody.innerHTML = '<tr><td colspan="7" class="px-6 py-4 text-center text-red-400">Không thể tải dữ liệu.</td></tr>';
+            stockCountText.textContent = '0 sản phẩm';
+            return;
+        }
+
+        const items = Array.isArray(res.data) ? res.data : [];
+        updateCategoryOptions(items);
+        renderRows(items);
+    } catch (error) {
+        showNotice('Lỗi kết nối server khi tải dữ liệu tồn kho.');
+        stockBody.innerHTML = '<tr><td colspan="7" class="px-6 py-4 text-center text-red-400">Lỗi kết nối server.</td></tr>';
+        stockCountText.textContent = '0 sản phẩm';
+    }
+}
+
+document.getElementById('btnReloadStock').addEventListener('click', loadStockData);
+categoryFilter.addEventListener('change', loadStockData);
+searchInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+        loadStockData();
+    }
+});
+
+loadUser();
+loadStockData();
+</script>
+</body>
+</html>
+
+
+

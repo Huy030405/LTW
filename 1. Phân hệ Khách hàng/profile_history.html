@@ -1,0 +1,192 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Lịch sử mua hàng - TGDĐ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>.tgdd-header { background-color: #ffd400; }</style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <a id="section1PortalBtn" href="/Demo-main/5. Trang phụ/index.html" style="position:fixed;right:14px;bottom:14px;z-index:9999;padding:9px 12px;background:#111;color:#ffd400;border:1px solid #ffd400;border-radius:10px;font:700 12px/1 Arial,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);">Trang phụ</a>
+<header class="tgdd-header h-[60px] sticky top-0 z-50">
+        <div class="container mx-auto max-w-6xl px-4 h-full flex items-center justify-between">
+            <a href="home.html" class="font-bold text-lg"><span class="bg-black text-[#ffd400] p-1 rounded">MWG</span> Thegioididong</a>
+             <div class="flex items-center gap-6 text-sm">
+                <a href="cart.html"><i class="fas fa-shopping-cart"></i> Giỏ hàng</a>
+                <a href="profile_dashboard.html" class="font-bold" id="headerName"><i class="fas fa-user"></i> ...</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto max-w-6xl mt-6 px-4 pb-10">
+        <div class="flex gap-6">
+            
+            <aside class="w-1/4 bg-white rounded-lg shadow-sm h-fit p-4 hidden md:block">
+                <ul class="space-y-1 text-sm text-gray-600">
+                    <li><a href="profile_dashboard.html" class="block p-3 hover:bg-gray-50 rounded transition"><i class="fas fa-crown w-6"></i> Tổng quan Loyalty</a></li>
+                    <li><a href="profile_info.html" class="block p-3 hover:bg-gray-50 rounded transition"><i class="fas fa-user-edit w-6"></i> Thông tin cá nhân</a></li>
+                    <li><a href="profile_history.html" class="block p-3 bg-yellow-50 text-black font-bold rounded"><i class="fas fa-history w-6 text-[#ffd400]"></i> Lịch sử đơn hàng</a></li>
+                    <li><a href="profile_wallet.html" class="block p-3 hover:bg-gray-50 rounded transition"><i class="fas fa-wallet w-6"></i> Ví điểm & Giao dịch</a></li>
+                    <li><a href="profile_vouchers.html" class="block p-3 hover:bg-gray-50 rounded transition"><i class="fas fa-ticket-alt w-6"></i> Kho Voucher</a></li>
+                </ul>
+            </aside>
+
+            <main class="flex-1">
+                <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+                    <div class="p-4 border-b flex justify-between items-center">
+                        <h1 class="font-bold text-lg">Đơn hàng của tôi</h1>
+                        <div class="flex gap-2">
+                            <input type="text" placeholder="Tìm theo mã đơn..." class="border rounded px-3 py-1 text-sm">
+                            <select class="border rounded px-3 py-1 text-sm bg-gray-50">
+                                <option>Tất cả trạng thái</option>
+                                <option>Đang giao</option>
+                                <option>Hoàn tất</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-gray-50 text-gray-500 uppercase text-xs">
+                            <tr>
+                                <th class="p-4">Mã đơn</th>
+                                <th class="p-4">Sản phẩm</th>
+                                <th class="p-4">Ngày đặt</th>
+                                <th class="p-4 text-right">Tổng tiền</th>
+                                <th class="p-4 text-center">Tích điểm</th>
+                                <th class="p-4">Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersBody" class="divide-y">
+                            <tr><td colspan="6" class="p-4 text-center text-gray-400">Đang tải...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-sm overflow-hidden mt-6">
+                    <div class="p-4 border-b">
+                        <h2 class="font-bold text-lg text-red-600"><i class="fas fa-undo-alt mr-2"></i>Lịch sử hoàn trả</h2>
+                    </div>
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-gray-50 text-gray-500 uppercase text-xs">
+                            <tr>
+                                <th class="p-4">Mã đơn</th>
+                                <th class="p-4">Ngày hoàn trả</th>
+                                <th class="p-4 text-right">Hoàn tiền</th>
+                                <th class="p-4 text-center">Điểm điều chỉnh</th>
+                                <th class="p-4">Ghi chú</th>
+                            </tr>
+                        </thead>
+                        <tbody id="returnsBody" class="divide-y">
+                            <tr><td colspan="5" class="p-4 text-center text-gray-400">Chưa có hoàn trả</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+    </div>
+    <script src="/Demo-main/backend/assets/api.js"></script>
+    <script>
+
+    function formatOrderCode(order) {
+        const raw = String(order.order_number || order.id || '').trim();
+        if (!raw) return '#-';
+        return raw.startsWith('#') ? raw : ('#' + raw);
+    }
+
+    function isReturnedOrder(order) {
+        return order.order_status === 'cancelled' && String(order.notes || '').toLowerCase().includes('pos tr');
+    }
+
+    function parseRefundFromNotes(notes, fallbackAmount = 0) {
+        const text = String(notes || '');
+        const m = text.match(/hoàn:\s*([\d,\.]+)/i);
+        if (!m) return Number(fallbackAmount || 0);
+        const amount = Number(String(m[1]).replace(/\./g, '').replace(/,/g, ''));
+        return Number.isFinite(amount) ? amount : Number(fallbackAmount || 0);
+    }
+
+    (async function() {
+        try {
+            const me = await apiCall('/auth/me.php?role=customer');
+            if (!me.success) {
+                window.location.href = 'login.html';
+                return;
+            }
+            document.getElementById('headerName').innerHTML = '<i class="fas fa-user"></i> ' + me.data.full_name;
+
+            const res = await Orders.list();
+            const ordersBody = document.getElementById('ordersBody');
+            const returnsBody = document.getElementById('returnsBody');
+            if (res.success && res.data.orders && res.data.orders.length) {
+                const allOrders = res.data.orders;
+                const returnedOrders = allOrders.filter(isReturnedOrder);
+                const normalOrders = allOrders.filter(o => !isReturnedOrder(o));
+
+                const statusMap = {
+                    pending: 'Đang xử lý',
+                    processing: 'Đang giao',
+                    completed: 'Hoàn tất',
+                    cancelled: 'Đã hủy'
+                };
+                const statusColor = {
+                    pending: 'text-yellow-600',
+                    processing: 'text-blue-600',
+                    completed: 'text-green-600',
+                    cancelled: 'text-gray-500'
+                };
+
+                ordersBody.innerHTML = normalOrders.length ? normalOrders.map(o => {
+                    const date = new Date(o.order_date || o.created_at).toLocaleDateString('vi-VN');
+                    const points = Number(o.points_earned || 0);
+                    const pointsHtml = points > 0
+                        ? `<span class="bg-green-100 text-green-700 px-2 py-1 rounded text-xs font-bold">+${formatPoints(points)}</span>`
+                        : points < 0
+                            ? `<span class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs font-bold">-${formatPoints(Math.abs(points))}</span>`
+                            : '<span class="text-gray-400 text-xs">--</span>';
+
+                    return `<tr class="hover:bg-gray-50">
+                        <td class="p-4 font-bold text-blue-600">${formatOrderCode(o)}</td>
+                        <td class="p-4"><div class="font-bold">${o.item_count || ''} sản phẩm</div></td>
+                        <td class="p-4 text-gray-500">${date}</td>
+                        <td class="p-4 text-right font-bold">${formatMoney(o.total_amount)}</td>
+                        <td class="p-4 text-center">${pointsHtml}</td>
+                        <td class="p-4"><span class="${statusColor[o.order_status] || 'text-gray-500'} font-bold text-xs">${statusMap[o.order_status] || o.order_status}</span></td>
+                    </tr>`;
+                }).join('') : '<tr><td colspan="6" class="p-4 text-center text-gray-400">Chưa có đơn hàng</td></tr>';
+
+                returnsBody.innerHTML = returnedOrders.length ? returnedOrders.map(o => {
+                    const date = new Date(o.updated_at || o.order_date || o.created_at).toLocaleDateString('vi-VN');
+                    const refundAmount = parseRefundFromNotes(o.notes, o.total_amount);
+                    const points = Math.abs(Number(o.points_earned || 0));
+                    const pointsHtml = points > 0
+                        ? `<span class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs font-bold">-${formatPoints(points)}</span>`
+                        : '<span class="text-gray-400 text-xs">--</span>';
+                    const note = String(o.notes || '').split('\n').filter(Boolean).slice(-1)[0] || 'Hoàn trả đơn hàng';
+
+                    return `<tr class="hover:bg-gray-50">
+                        <td class="p-4 font-bold text-blue-600">${formatOrderCode(o)}</td>
+                        <td class="p-4 text-gray-500">${date}</td>
+                        <td class="p-4 text-right font-bold text-red-600">${formatMoney(refundAmount)}</td>
+                        <td class="p-4 text-center">${pointsHtml}</td>
+                        <td class="p-4 text-xs text-gray-500">${note}</td>
+                    </tr>`;
+                }).join('') : '<tr><td colspan="5" class="p-4 text-center text-gray-400">Chưa có hoàn trả</td></tr>';
+            } else {
+                ordersBody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-gray-400">Chưa có đơn hàng</td></tr>';
+                returnsBody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-gray-400">Chưa có hoàn trả</td></tr>';
+            }
+        } catch(e) {
+            document.getElementById('ordersBody').innerHTML = '<tr><td colspan="6" class="p-4 text-center text-red-400">Lỗi tải dữ liệu</td></tr>';
+            document.getElementById('returnsBody').innerHTML = '<tr><td colspan="5" class="p-4 text-center text-red-400">Lỗi tải dữ liệu</td></tr>';
+        }
+    })();
+    </script>
+</body>
+</html>
+
+
+
+
+
+

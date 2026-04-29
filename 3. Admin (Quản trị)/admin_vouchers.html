@@ -1,0 +1,131 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Voucher - Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="../backend/assets/api.js"></script>
+    <script src="../backend/assets/admin-guard.js"></script>
+</head>
+<body class="bg-gray-100 font-sans text-sm">
+<div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-[#202124] text-white flex flex-col shrink-0">
+            <div class="h-16 flex items-center justify-center font-bold text-[#ffd400] text-xl border-b border-gray-700">MWG ADMIN</div>
+            <nav class="flex-1 py-4 space-y-1 overflow-y-auto">
+                <a href="admin_dashboard.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-chart-pie w-6"></i> Dashboard</a>
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Quản lý</div>
+                <a href="admin_users.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-users w-6"></i> Khách hàng</a>
+                <a href="admin_orders.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-shopping-cart w-6"></i> Đơn hàng</a>
+                <a href="admin_products.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-mobile-alt w-6"></i> Sản phẩm</a>
+                <a href="admin_vouchers.html" class="flex items-center px-6 py-3 bg-[#ffd400]/10 text-[#ffd400] border-l-4 border-[#ffd400]"><i class="fas fa-ticket-alt w-6"></i> Voucher</a>
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Cấu hình Loyalty</div>
+                <a href="admin_config_rate.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-percentage w-6"></i> Tỷ lệ tích điểm</a>
+                <a href="admin_config_tier.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-crown w-6"></i> Hạng thành viên</a>
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Báo cáo</div>
+                <a href="admin_report_loyalty.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-chart-line w-6"></i> Hiệu quả Loyalty</a>
+                <a href="admin_report_revenue.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-coins w-6"></i> Doanh thu</a>
+            </nav>
+            <div class="p-4 border-t border-gray-700 bg-black/20 text-center"><a href="../5. Trang phụ/index.html" class="text-xs text-gray-500 hover:text-[#ffd400]"><i class="fas fa-arrow-left mr-1"></i> Sitemap</a></div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col overflow-hidden">
+            <header class="h-16 bg-white border-b flex items-center justify-between px-8 shrink-0">
+                <h1 class="text-xl font-bold text-gray-800">Kho Voucher & Quà tặng</h1>
+                <button class="bg-gray-800 text-white px-4 py-2 rounded font-bold shadow hover:bg-black"><i class="fas fa-plus mr-2"></i> Tạo Voucher mới</button>
+            </header>
+
+            <div class="flex-1 overflow-y-auto p-8">
+                <div id="voucherGrid" class="grid grid-cols-3 gap-6">
+                    <!-- Voucher 1 -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden group">
+                        <div class="h-24 bg-gradient-to-r from-orange-400 to-red-500 p-4 flex justify-between items-start">
+                            <i class="fas fa-ticket-alt text-white/50 text-4xl"></i>
+                            <span class="bg-white/20 text-white text-[10px] px-2 py-1 rounded-full backdrop-blur-sm">CÒN 15 NGÀY</span>
+                        </div>
+                        <div class="p-4">
+                            <div class="font-bold text-lg mb-1 italic">GIẢM 500K</div>
+                            <p class="text-xs text-gray-500 mb-4">Áp dụng cho đơn hàng đồ gia dụng trên 5 triệu.</p>
+                            <div class="flex justify-between items-end border-t pt-4">
+                                <div>
+                                    <div class="text-[10px] text-gray-400 font-bold uppercase">Giá đổi</div>
+                                    <div class="font-bold text-orange-600">5,000 Điểm</div>
+                                </div>
+                                <button class="text-xs font-bold text-blue-600 hover:underline">Chi tiết <i class="fas fa-chevron-right ml-1"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+<script>
+const voucherGrid = document.getElementById('voucherGrid');
+
+function getDaysLeft(expiryDate) {
+    if (!expiryDate) return 0;
+    return Math.max(0, Math.ceil((new Date(expiryDate) - new Date()) / 86400000));
+}
+
+function renderVoucherMessage(text, isError = false) {
+    voucherGrid.innerHTML = `<div class="col-span-3 p-8 text-center rounded border ${isError ? 'border-red-200 text-red-500 bg-red-50' : 'border-gray-200 text-gray-500 bg-white'}">${text}</div>`;
+}
+
+async function loadVouchers() {
+    renderVoucherMessage('Đang tải danh sách voucher...');
+    try {
+        const res = await Admin.vouchers();
+        if (!res.success) {
+            renderVoucherMessage(res.message || 'Không tải được voucher', true);
+            return;
+        }
+
+        const vouchers = Array.isArray(res.data) ? res.data : [];
+        voucherGrid.innerHTML = '';
+
+        if (!vouchers.length) {
+            renderVoucherMessage('Chưa có voucher nào');
+            return;
+        }
+
+        vouchers.forEach(v => {
+            const daysLeft = getDaysLeft(v.expiry_date);
+            const statusText = String(v.status || '').toLowerCase() === 'active' ? `CÒN ${daysLeft} NGÀY` : 'VÔ HIỆU';
+            voucherGrid.innerHTML += `<div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden group">
+                <div class="h-24 bg-gradient-to-r from-orange-400 to-red-500 p-4 flex justify-between items-start">
+                    <i class="fas fa-ticket-alt text-white/50 text-4xl"></i>
+                    <span class="bg-white/20 text-white text-[10px] px-2 py-1 rounded-full backdrop-blur-sm">${statusText}</span>
+                </div>
+                <div class="p-4">
+                    <div class="font-bold text-lg mb-1 italic">${v.name || v.code || ''}</div>
+                    <p class="text-xs text-gray-500 mb-2">Ma: ${v.code || ''}</p>
+                    <p class="text-xs text-gray-500 mb-4">${v.description || ''}</p>
+                    <div class="flex justify-between items-end border-t pt-4">
+                        <div>
+                            <div class="text-[10px] text-gray-400 font-bold uppercase">Giá đổi</div>
+                            <div class="font-bold text-orange-600">${formatPoints(v.points_cost || 0)} điểm</div>
+                        </div>
+                        <div class="text-xs text-gray-500">Đã đổi: ${formatPoints(v.total_redeemed || 0)}</div>
+                    </div>
+                </div>
+            </div>`;
+        });
+    } catch (e) {
+        console.error(e);
+        renderVoucherMessage('Lỗi kết nối server', true);
+    }
+}
+
+loadVouchers();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+

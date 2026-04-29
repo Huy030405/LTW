@@ -1,0 +1,169 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Danh sách Khách hàng - Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="../backend/assets/api.js"></script>
+    <script src="../backend/assets/admin-guard.js"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+<div class="flex h-screen overflow-hidden">
+        <aside class="w-64 bg-[#202124] text-white flex flex-col shrink-0">
+            <div class="h-16 flex items-center justify-center font-bold text-[#ffd400] text-xl border-b border-gray-700">
+                MWG ADMIN
+            </div>
+            <nav class="flex-1 py-4 space-y-1 overflow-y-auto">
+                <a href="admin_dashboard.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-chart-pie w-6"></i> Dashboard
+                </a>
+                
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Quản lý</div>
+                <a href="admin_users.html" class="flex items-center px-6 py-3 bg-[#ffd400]/10 text-[#ffd400] border-l-4 border-[#ffd400]">
+                    <i class="fas fa-users w-6"></i> Khách hàng
+                </a>
+                <a href="admin_orders.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-shopping-cart w-6"></i> Đơn hàng
+                </a>
+                <a href="admin_products.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-mobile-alt w-6"></i> Sản phẩm
+                </a>
+                <a href="admin_vouchers.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-ticket-alt w-6"></i> Voucher
+                </a>
+
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Cấu hình Loyalty</div>
+                <a href="admin_config_rate.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-percentage w-6"></i> Tỷ lệ tích điểm
+                </a>
+                <a href="admin_config_tier.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-crown w-6"></i> Hạng thành viên
+                </a>
+
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Báo cáo</div>
+                <a href="admin_report_loyalty.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-chart-line w-6"></i> Hiệu quả Loyalty
+                </a>
+                <a href="admin_report_revenue.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-coins w-6"></i> Doanh thu
+                </a>
+            </nav>
+            <div class="p-4 border-t border-gray-700 bg-black/20 text-center">
+                <a href="../5. Trang phụ/index.html" class="text-xs text-gray-500 hover:text-[#ffd400]">
+                    <i class="fas fa-arrow-left mr-1"></i> Sitemap
+                </a>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col p-6 overflow-y-auto">
+            <header class="flex justify-between items-center mb-6">
+                <h1 class="text-xl font-bold text-gray-800">Quản lý Hội viên Loyalty</h1>
+                <div class="flex gap-2">
+                    <input type="text" placeholder="Tìm theo SĐT, Tên..." class="border rounded px-3 py-2 text-sm w-64">
+                    <select class="border rounded px-3 py-2 text-sm">
+                        <option value="">Tất cả hạng</option>
+                        <option value="diamond">Diamond</option>
+                        <option value="gold">Gold</option>
+                        <option value="silver">Silver</option>
+                    </select>
+                </div>
+            </header>
+
+            <div class="bg-white rounded shadow-sm overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+                        <tr>
+                            <th class="p-4 border-b">ID</th>
+                            <th class="p-4 border-b">Họ và tên</th>
+                            <th class="p-4 border-b">Hạng thành viên</th>
+                            <th class="p-4 border-b text-right">Điểm tích lũy</th>
+                            <th class="p-4 border-b text-right">Tổng chi tiêu</th>
+                            <th class="p-4 border-b text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersBody" class="text-sm divide-y">
+                        <tr>
+                            <td colspan="6" class="p-4 text-center text-gray-500">Đang tải danh sách khách hàng...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+<script>
+const searchInput = document.querySelector('input[placeholder*="Tìm"]');
+const tierSelect = document.querySelector('select');
+const tbody = document.getElementById('usersBody');
+
+function normalizeTier(tierName) {
+    return String(tierName || 'silver').toLowerCase();
+}
+
+function tierVisual(tierName) {
+    const tier = normalizeTier(tierName);
+    if (tier === 'diamond') {
+        return { cls: 'bg-blue-100 text-blue-700 border-blue-200', icon: '<i class="fas fa-gem mr-1"></i>', label: 'DIAMOND' };
+    }
+    if (tier === 'gold') {
+        return { cls: 'bg-yellow-100 text-yellow-700 border-yellow-200', icon: '<i class="fas fa-crown mr-1"></i>', label: 'GOLD' };
+    }
+    return { cls: 'bg-gray-100 text-gray-600 border-gray-200', icon: '', label: 'SILVER' };
+}
+
+async function loadUsers() {
+    const params = {};
+    const s = searchInput.value.trim();
+    if (s) params.search = s;
+    const tier = tierSelect.value;
+    if (tier) params.tier = tier;
+
+    const me = await Auth.me('admin');
+    if (!me.success) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-red-500">${me.message || 'Bạn cần đăng nhập tài khoản admin'}</td></tr>`;
+        return;
+    }
+
+    try {
+        const res = await Admin.users(params);
+        if (!res.success) {
+            tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-red-500">${res.message || 'Không tải được danh sách khách hàng'}</td></tr>`;
+            return;
+        }
+
+        const users = res?.data?.users || [];
+        tbody.innerHTML = '';
+
+        if (!users.length) {
+            tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-gray-500">Không có khách hàng phù hợp</td></tr>';
+            return;
+        }
+
+        users.forEach(u => {
+            const t = tierVisual(u.tier_name);
+            const userCode = `USR-${String(u.id || '').padStart(3, '0')}`;
+            tbody.innerHTML += `<tr class="hover:bg-gray-50">
+                <td class="p-4 text-gray-500 font-mono">${userCode}</td>
+                <td class="p-4"><div class="font-bold">${u.full_name||''}</div><div class="text-xs text-gray-400">${u.phone||''}</div></td>
+                <td class="p-4"><span class="${t.cls} px-2 py-1 rounded text-xs font-bold border">${t.icon}${t.label}</span></td>
+                <td class="p-4 text-right font-bold text-green-600">${formatPoints(u.available_points||0)}</td>
+                <td class="p-4 text-right">${formatMoney(u.year_spending||0)}</td>
+                <td class="p-4 text-center"><a href="admin_user_detail.html?id=${u.id}" class="text-blue-600 hover:underline">Chi tiết</a></td>
+            </tr>`;
+        });
+    } catch(e) {
+        console.error(e);
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-red-500">Lỗi kết nối server</td></tr>';
+    }
+}
+searchInput.addEventListener('input', () => { clearTimeout(searchInput._t); searchInput._t = setTimeout(loadUsers, 400); });
+tierSelect.addEventListener('change', loadUsers);
+loadUsers();
+</script>
+</body>
+</html>
+
+
+
+
+

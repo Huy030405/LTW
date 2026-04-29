@@ -1,0 +1,227 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Chi tiết Đơn hàng - Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="../backend/assets/api.js"></script>
+    <script src="../backend/assets/admin-guard.js"></script>
+</head>
+<body class="bg-gray-100 font-sans text-sm">
+<div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-[#202124] text-white flex flex-col shrink-0">
+            <div class="h-16 flex items-center justify-center font-bold text-[#ffd400] text-xl border-b border-gray-700">MWG ADMIN</div>
+            <nav class="flex-1 py-4 space-y-1 overflow-y-auto">
+                <a href="admin_dashboard.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-chart-pie w-6"></i> Dashboard</a>
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Quản lý</div>
+                <a href="admin_users.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-users w-6"></i> Khách hàng</a>
+                <a href="admin_orders.html" class="flex items-center px-6 py-3 bg-[#ffd400]/10 text-[#ffd400] border-l-4 border-[#ffd400]"><i class="fas fa-shopping-cart w-6"></i> Đơn hàng</a>
+                <a href="admin_products.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-mobile-alt w-6"></i> Sản phẩm</a>
+                <a href="admin_vouchers.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-ticket-alt w-6"></i> Voucher</a>
+                 <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Cấu hình Loyalty</div>
+                <a href="admin_config_rate.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-percentage w-6"></i> Tỷ lệ tích điểm</a>
+                <a href="admin_config_tier.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-crown w-6"></i> Hạng thành viên</a>
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Báo cáo</div>
+                <a href="admin_report_loyalty.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-chart-line w-6"></i> Hiệu quả Loyalty</a>
+                <a href="admin_report_revenue.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-coins w-6"></i> Doanh thu</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto p-8">
+            <div class="flex items-center gap-4 mb-8">
+                <a href="admin_orders.html" class="text-gray-400 hover:text-black"><i class="fas fa-arrow-left"></i></a>
+                <h1 class="text-xl font-bold">Chi tiết Đơn hàng #HD-20260120-09988</h1>
+                <span class="bg-green-100 text-green-700 px-3 rounded-full text-xs font-bold py-1 border border-green-200 uppercase">Hoàn tất</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-8">
+                <div class="col-span-2 space-y-6">
+                    <!-- Products -->
+                    <div class="bg-white rounded-lg shadow-sm border overflow-hidden">
+                        <div class="p-4 border-b font-bold bg-gray-50 uppercase text-xs tracking-wider">Sản phẩm trong đơn</div>
+                        <table class="w-full text-left">
+                            <tbody class="divide-y">
+                                <tr>
+                                    <td class="p-4 flex gap-4">
+                                        <img src="https://cdn.tgdd.vn/Products/Images/42/305658/iphone-15-pro-max-blue-thumb-600x600.jpg" class="w-16 h-16 object-cover rounded">
+                                        <div>
+                                            <div class="font-bold">iPhone 15 Pro Max 256GB - Blue Titanium</div>
+                                            <div class="text-xs text-gray-400">IMEI: 351234567890123</div>
+                                        </div>
+                                    </td>
+                                    <td class="p-4 font-mono">x1</td>
+                                    <td class="p-4 text-right font-bold">32.990.000đ</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-4 flex gap-4">
+                                        <img src="https://cdn2.cellphones.com.vn/insecure/rs:fill:0:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/o/p/op-lung-magsafe-iphone-13-pro-apple-silicone-case-clear-2.jpg" class="w-16 h-16 object-cover rounded">
+                                        <div>
+                                            <div class="font-bold">Ốp lưng MagSafe cho iPhone 15 Pro Max</div>
+                                            <div class="text-xs text-gray-400">SKU: CASE-APP-15PM-CLEAR</div>
+                                        </div>
+                                    </td>
+                                    <td class="p-4 font-mono">x1</td>
+                                    <td class="p-4 text-right font-bold">990.000đ</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Loyalty Interaction -->
+                    <div class="bg-blue-50 rounded-lg border border-blue-100 p-6 flex justify-between items-center shadow-inner">
+                        <div class="flex gap-4 items-center">
+                            <div class="w-12 h-12 bg-blue-600 text-white rounded-full flex items-center justify-center shadow-lg"><i class="fas fa-crown text-xl"></i></div>
+                            <div>
+                                <h4 class="font-bold text-blue-800">Tương tác Loyalty</h4>
+                                <p class="text-xs text-blue-600">Khách hàng đã áp dụng tích/dùng điểm cho đơn này.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-8 text-right">
+                            <div>
+                                <div class="text-[10px] uppercase font-bold text-gray-400">Dùng điểm</div>
+                                <div class="text-xl font-black text-red-600">- 18,000</div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] uppercase font-bold text-gray-400">Tích điểm mới</div>
+                                <div class="text-xl font-black text-green-600">+ 329</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-span-1 space-y-6">
+                    <div class="bg-white p-6 rounded-lg shadow-sm border">
+                        <h4 class="font-bold mb-4 border-b pb-2 uppercase text-xs text-gray-400">Thông tin khách hàng</h4>
+                        <div class="flex items-center gap-3 mb-4">
+                            <div id="custAvatar" class="w-12 h-12 rounded-full border border-yellow-400 shadow-sm bg-gray-200 flex items-center justify-center font-bold text-gray-500 overflow-hidden">?</div>
+                            <div>
+                                <div class="font-bold">Phạm Nguyễn</div>
+                                <div class="text-xs text-gray-400">0363.123.456</div>
+                            </div>
+                        </div>
+                        <div class="bg-yellow-50 p-2 rounded text-center text-[10px] font-bold text-yellow-700 border border-yellow-200">GOLD MEMBER</div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-sm border">
+                        <h4 class="font-bold mb-4 border-b pb-2 uppercase text-xs text-gray-400">Tổng kết tài chính</h4>
+                         <div class="space-y-3">
+                            <div class="flex justify-between text-gray-500"><span>Tổng giá trị:</span> <span>33.980.000đ</span></div>
+                            <div class="flex justify-between text-red-600 font-bold"><span>Chiết khấu Loyalty:</span> <span>-18.000.000đ</span></div>
+                            <div class="flex justify-between font-black text-lg pt-3 border-t"><span>Thành tiền:</span> <span>15.980.000đ</span></div>
+                         </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+<script>
+function formatDateTime(v) {
+    if (!v) return '';
+    const d = new Date(v);
+    if (Number.isNaN(d.getTime())) return v;
+    const p = n => String(n).padStart(2, '0');
+    return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function orderStatusVisual(status) {
+    const map = {
+        completed: ['Hoan tat', 'bg-green-100 text-green-700 border border-green-200'],
+        processing: ['Đang xử lý', 'bg-yellow-100 text-yellow-700 border border-yellow-200'],
+        pending: ['Cho xu ly', 'bg-yellow-100 text-yellow-700 border border-yellow-200'],
+        shipped: ['Đang giao', 'bg-blue-100 text-blue-700 border border-blue-200'],
+        cancelled: ['Da huy', 'bg-red-100 text-red-700 border border-red-200']
+    };
+    return map[status] || ['N/A', 'bg-gray-100 text-gray-500 border border-gray-200'];
+}
+
+async function loadOrderDetail() {
+    const id = Number(new URLSearchParams(location.search).get('id') || 0);
+    const productTableBody = document.querySelector('table tbody');
+    if (!id) {
+        productTableBody.innerHTML = '<tr><td colspan="3" class="p-4 text-center text-red-500">ID đơn hàng không hợp lệ</td></tr>';
+        return;
+    }
+
+    try {
+        const res = await Admin.orders({ id });
+        if (!res.success || !res.data) {
+            productTableBody.innerHTML = `<tr><td colspan="3" class="p-4 text-center text-red-500">${res.message || 'Không tải được chi tiết đơn hàng'}</td></tr>`;
+            return;
+        }
+
+        const o = res.data;
+        const [statusText, statusClass] = orderStatusVisual(o.order_status);
+        const topBar = document.querySelector('.flex.items-center.gap-4.mb-8');
+        const statusChip = topBar ? topBar.querySelector('span') : null;
+        if (statusChip) {
+            statusChip.className = `${statusClass} px-3 rounded-full text-xs font-bold py-1 uppercase`;
+            statusChip.textContent = statusText;
+        }
+
+        const title = document.querySelector('h1.text-xl.font-bold');
+        if (title) title.textContent = `Chi tiết Đơn hàng ${o.order_number || ('#' + o.id)}`;
+
+        const customerName = document.querySelector('#custAvatar + div .font-bold');
+        const customerPhone = document.querySelector('#custAvatar + div .text-xs');
+        if (customerName) customerName.textContent = o.customer_name || '';
+        if (customerPhone) customerPhone.textContent = o.customer_phone || '';
+        setAvatar(document.getElementById('custAvatar'), '', o.customer_name || 'C');
+
+        const items = Array.isArray(o.items) ? o.items : [];
+        productTableBody.innerHTML = '';
+        if (!items.length) {
+            productTableBody.innerHTML = '<tr><td colspan="3" class="p-4 text-center text-gray-500">Không có sản phẩm trong đơn</td></tr>';
+        } else {
+            items.forEach(item => {
+                productTableBody.innerHTML += `<tr>
+                    <td class="p-4 flex gap-4">
+                        <img src="${getProductImage(item.image_url, '120x120')}" onerror="handleProductImageError(this, '120x120')" class="w-16 h-16 object-cover rounded">
+                        <div>
+                            <div class="font-bold">${item.product_name || ''}</div>
+                            <div class="text-xs text-gray-400">${item.sku || ''}</div>
+                        </div>
+                    </td>
+                    <td class="p-4 font-mono">x${item.quantity || 1}</td>
+                    <td class="p-4 text-right font-bold">${formatMoney(item.price || item.unit_price || 0)}</td>
+                </tr>`;
+            });
+        }
+
+        const loyaltyNums = document.querySelectorAll('.text-xl.font-black');
+        const redeemedPoints = Number(o.points_redeemed || 0);
+        const earnedPoints = Number(o.points_earned || 0);
+        if (loyaltyNums[0]) loyaltyNums[0].textContent = '- ' + formatPoints(redeemedPoints);
+        if (loyaltyNums[1]) {
+            const earnedSign = earnedPoints >= 0 ? '+' : '-';
+            loyaltyNums[1].textContent = `${earnedSign} ${formatPoints(Math.abs(earnedPoints))}`;
+            loyaltyNums[1].classList.remove('text-green-600', 'text-red-600');
+            loyaltyNums[1].classList.add(earnedPoints >= 0 ? 'text-green-600' : 'text-red-600');
+        }
+
+        const summaryRows = document.querySelectorAll('.space-y-3 .flex.justify-between');
+        const total = Number(o.total_amount || 0);
+        const redeemedValue = Number(o.points_redeemed || 0) * 1000;
+        const net = Math.max(0, total - redeemedValue);
+        if (summaryRows[0]) summaryRows[0].querySelector('span:last-child').textContent = formatMoney(total);
+        if (summaryRows[1]) summaryRows[1].querySelector('span:last-child').textContent = '-' + formatMoney(redeemedValue);
+        if (summaryRows[2]) summaryRows[2].querySelector('span:last-child').textContent = formatMoney(net);
+    } catch (e) {
+        console.error(e);
+        productTableBody.innerHTML = '<tr><td colspan="3" class="p-4 text-center text-red-500">Lỗi kết nối server</td></tr>';
+    }
+}
+
+loadOrderDetail();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+

@@ -1,0 +1,124 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Thanh toán - POS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .toggle-checkbox:checked { right: 0; border-color: #ffd400; }
+        .toggle-checkbox:checked + .toggle-label { background-color: #ffd400; }
+    </style>
+</head>
+<body class="bg-[#1e1e1e] text-gray-200 h-screen flex font-sans">
+<div class="w-1/2 p-8 border-r border-gray-700 flex flex-col justify-center">
+        <h2 class="text-2xl font-bold mb-6 text-gray-400">Tổng thanh toán</h2>
+        <div id="payFinal" class="text-5xl font-bold text-[#ffd400] mb-2">0₫</div>
+        <div id="payOriginal" class="text-sm text-gray-500 line-through mb-8"></div>
+
+        <div id="customerSection" class="bg-[#2c2c2c] p-6 rounded-lg border border-yellow-600/30 mb-6 hidden">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-yellow-600 p-2 rounded text-black"><i class="fas fa-crown text-xl"></i></div>
+                    <div>
+                        <div id="custName" class="font-bold text-white">Khách lẻ</div>
+                        <div id="custPoints" class="text-xs text-gray-400">Ví điểm: 0 điểm</div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center justify-between bg-black/30 p-4 rounded border border-gray-600">
+                <div class="flex flex-col">
+                    <span class="font-bold text-sm">Sử dụng điểm tích lũy?</span>
+                    <span id="pointsConvertLabel" class="text-xs text-gray-400"></span>
+                </div>
+                <div class="relative inline-block w-12 align-middle select-none">
+                    <input type="checkbox" name="toggle" id="toggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer transition-all duration-300" onchange="updatePayment()"/>
+                    <label for="toggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-600 cursor-pointer"></label>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            <button class="bg-[#2c2c2c] hover:bg-[#333] py-4 rounded font-bold border border-gray-600"><i class="fas fa-qrcode mr-2"></i> QR Code</button>
+            <button class="bg-[#2c2c2c] hover:bg-[#333] py-4 rounded font-bold border border-gray-600"><i class="far fa-credit-card mr-2"></i> Quẹt thẻ</button>
+            <button id="confirmBtn" class="bg-[#ffd400] text-black col-span-2 py-4 rounded font-bold text-xl uppercase hover:bg-yellow-500 shadow-lg shadow-yellow-500/20" onclick="confirmSale()">
+                <i class="fas fa-check mr-2"></i> Xác nhận Tiền mặt
+            </button>
+        </div>
+    </div>
+
+    <div class="w-1/2 p-8 bg-[#111]">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="font-bold text-lg">Chi tiết hóa đơn</h3>
+            <div class="flex items-center gap-2 text-sm">
+                <a href="pos_main.html" class="text-gray-400 hover:text-white border border-gray-700 px-3 py-1 rounded"><i class="fas fa-arrow-left"></i> Quay lại POS</a>
+                <a href="/Demo-main/5. Trang phụ/index.html" class="text-gray-400 hover:text-white border border-gray-700 px-3 py-1 rounded"><i class="fas fa-home"></i> Về Home</a>
+            </div>
+        </div>
+        <div id="invoiceItems" class="space-y-4 mb-6"></div>
+        <div id="invoiceSummary" class="border-t border-gray-800 pt-4 space-y-2"></div>
+        <div id="pointsEarnedNote" class="mt-8 p-4 bg-green-900/20 border border-green-800 rounded text-center text-sm text-green-400"></div>
+    </div>
+    <script src="/Demo-main/backend/assets/api.js"></script>
+    <script>
+    const posCart = JSON.parse(sessionStorage.getItem('pos_cart') || '[]');
+    const customer = JSON.parse(sessionStorage.getItem('pos_customer') || 'null');
+    let cartTotal = 0, pointDiscount = 0, custPts = 0;
+    const pointValue = 1000;
+
+    (function() {
+        if (!posCart.length) { window.location.href = 'pos_main.html'; return; }
+        cartTotal = posCart.reduce((s,i) => s + i.price * i.qty, 0);
+        document.getElementById('invoiceItems').innerHTML = posCart.map(i => `<div class="flex justify-between text-sm"><span>${i.name}</span><span class="font-mono">${formatMoney(i.price * i.qty)}</span></div>`).join('');
+        if (customer) {
+            custPts = customer.available_points || 0;
+            document.getElementById('customerSection').classList.remove('hidden');
+            document.getElementById('custName').textContent = `Khách: ${customer.full_name} (${customer.tier_name || 'Member'})`;
+            document.getElementById('custPoints').textContent = `Ví điểm: ${formatPoints(custPts)} điểm`;
+            document.getElementById('pointsConvertLabel').textContent = `Quy đổi: ${formatPoints(custPts)} điểm = ${formatMoney(custPts * pointValue)}`;
+        }
+        updatePayment();
+    })();
+
+    function updatePayment() {
+        const usePoints = document.getElementById('toggle').checked;
+        const maxDiscount = Math.floor(cartTotal * 0.5);
+        pointDiscount = usePoints && customer ? Math.min(custPts * pointValue, maxDiscount) : 0;
+        const finalAmount = cartTotal - pointDiscount;
+        document.getElementById('payFinal').textContent = formatMoney(finalAmount);
+        document.getElementById('payOriginal').textContent = pointDiscount > 0 ? `Giá gốc: ${formatMoney(cartTotal)}` : '';
+        let summaryHtml = `<div class="flex justify-between text-sm text-gray-400"><span>Tổng tiền hàng</span><span>${formatMoney(cartTotal)}</span></div>`;
+        if (pointDiscount > 0) summaryHtml += `<div class="flex justify-between text-sm text-red-500 font-bold"><span><i class="fas fa-minus-circle"></i> Trừ điểm Loyalty</span><span>- ${formatMoney(pointDiscount)}</span></div>`;
+        summaryHtml += `<div class="flex justify-between text-xl font-bold pt-4 text-[#ffd400]"><span>Khách cần trả</span><span>${formatMoney(finalAmount)}</span></div>`;
+        document.getElementById('invoiceSummary').innerHTML = summaryHtml;
+        const pts = Math.floor(cartTotal / 100000);
+        document.getElementById('pointsEarnedNote').innerHTML = `<i class="fas fa-coins mr-1"></i> Đơn hàng này sẽ tích thêm <b>+${pts} điểm</b>`;
+    }
+
+    async function confirmSale() {
+        const btn = document.getElementById('confirmBtn');
+        btn.disabled = true; btn.textContent = 'Đang xử lý...';
+        const items = posCart.map(i => ({ product_id: i.id, quantity: i.qty, price: i.price }));
+        try {
+            const usePointsChecked = document.getElementById('toggle').checked;
+            const res = await POS.sale({
+                customer_id: customer ? customer.id : null,
+                customer_phone: customer ? customer.phone : null,
+                items: items,
+                use_points: usePointsChecked ? custPts : 0,
+                payment_method: 'cash'
+            });
+            if (res.success) {
+                sessionStorage.setItem('pos_last_sale', JSON.stringify(res.data));
+                sessionStorage.removeItem('pos_cart');
+                sessionStorage.removeItem('pos_customer');
+                window.location.href = 'pos_invoice.html';
+            } else { alert(res.message || 'Lỗi tạo đơn'); }
+        } catch(e) { alert('Lỗi kết nối server'); }
+        btn.disabled = false; btn.innerHTML = '<i class="fas fa-check mr-2"></i> Xác nhận Tiền mặt';
+    }
+    </script>
+</body>
+</html>
+
+

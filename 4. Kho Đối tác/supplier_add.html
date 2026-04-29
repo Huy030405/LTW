@@ -1,0 +1,188 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thêm NCC - Hệ thống PTTKHT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="../backend/assets/api.js"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 font-sans">
+<div class="flex h-screen overflow-hidden">
+                <!-- Sidebar -->
+        <aside class="w-64 bg-black/50 backdrop-blur-md border-r border-gray-800 flex flex-col h-full shrink-0">
+            <div class="p-6 border-b border-gray-800 flex items-center gap-3">
+                <div class="w-10 h-10 bg-[#ffd400] rounded-lg flex items-center justify-center text-black font-bold text-xl">
+                    <i class="fas fa-warehouse text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg tracking-tight">LOGI-TECH</h1>
+                    <p class="text-[10px] text-gray-500 uppercase tracking-[2px]">Warehouse Mgmt</p>
+                </div>
+            </div>
+            
+            <nav class="flex-1 py-4 space-y-1 overflow-y-auto custom-scrollbar">
+                <div class="px-6 pb-2 text-[10px] font-bold text-gray-600 uppercase tracking-widest">Hệ thống</div>
+                <a href="stock_dashboard.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5 transition-all group">
+                    <i class="fas fa-chart-pie w-6 group-hover:text-[#ffd400]"></i> <span>Tổng quan</span>
+                </a>
+                <a href="stock_import.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5 transition-all group">
+                    <i class="fas fa-dolly w-6 group-hover:text-[#ffd400]"></i> <span>Nhập hàng</span>
+                </a>
+                <a href="stock_check.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5 transition-all group">
+                    <i class="fas fa-clipboard-check w-6 group-hover:text-[#ffd400]"></i> <span>Kiểm kê</span>
+                </a>
+                
+                <div class="px-6 pt-6 pb-2 text-[10px] font-bold text-gray-600 uppercase tracking-widest">Đối tác</div>
+                <a href="supplier_list.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5 transition-all group">
+                    <i class="fas fa-truck-loading w-6 group-hover:text-[#ffd400]"></i> <span>Nhà cung cấp</span>
+                </a>
+                <a href="supplier_add.html" class="flex items-center px-6 py-3 bg-[#ffd400]/10 text-[#ffd400] border-l-4 border-[#ffd400] hover:text-white hover:bg-white/5 transition-all group">
+                    <i class="fas fa-plus-square w-6 group-hover:text-[#ffd400]"></i> <span>Thêm NCC mới</span>
+                </a>
+            </nav>
+
+            <div class="p-4 border-t border-gray-800 bg-black/20">
+                <div class="flex items-center gap-3 mb-4 px-2">
+                    <div id="sideAvatar" class="w-10 h-10 rounded-full border-2 border-gray-700 bg-gray-700 flex items-center justify-center font-bold text-yellow-500 overflow-hidden">?</div>
+                    <div class="overflow-hidden">
+                        <p id="sideName" class="text-sm font-medium truncate">...</p>
+                        <p class="text-[10px] text-[#ffd400]">Quản lý kho</p>
+                    </div>
+                </div>
+                <a href="../5. Trang phụ/index.html" class="flex items-center justify-center gap-2 w-full py-2 bg-gray-800 hover:bg-gray-700 rounded-lg text-xs transition-colors text-white">
+                    <i class="fas fa-sign-out-alt"></i> Quay lại Sitemap
+                </a>
+            </div>
+        </aside>
+        <main class="flex-1 overflow-y-auto p-4 md:p-8 bg-gray-900 border-l border-gray-800">
+            <div class="max-w-6xl mx-auto">
+                <div class="max-w-2xl mx-auto">
+    <div class="mb-8">
+        <h2 class="text-3xl font-bold">Thêm nhà cung cấp</h2>
+        <p class="text-gray-400">Đăng ký thông tin đối tác mới vào hệ thống</p>
+    </div>
+
+    <div id="supplierFormNotice" class="hidden mb-4 rounded border px-4 py-3 text-sm"></div>
+
+    <div class="bg-gray-800/50 border border-gray-700 rounded-2xl p-8">
+        <form class="space-y-6" id="supplierForm">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-2">Tên nhà cung cấp <span class="text-red-500">*</span></label>
+                    <input type="text" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 outline-none focus:border-[#ffd400] transition-all text-white" placeholder="VD: Công ty TNHH Apple Việt Nam">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-2">Người liên hệ</label>
+                    <input type="text" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 outline-none focus:border-[#ffd400] transition-all text-white" placeholder="VD: Nguyễn Văn A">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-2">Số điện thoại <span class="text-red-500">*</span></label>
+                    <input type="text" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 outline-none focus:border-[#ffd400] transition-all text-white" placeholder="090...">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-2">Email</label>
+                    <input type="email" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 outline-none focus:border-[#ffd400] transition-all text-white" placeholder="supplier@example.com">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-2">Địa chỉ</label>
+                    <input type="text" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-4 py-3 outline-none focus:border-[#ffd400] transition-all text-white" placeholder="Số nhà, đường, phường/xã...">
+                </div>
+            </div>
+            <div class="pt-4 flex gap-4">
+                <button id="btnSaveSupplier" type="submit" class="flex-1 py-4 bg-[#ffd400] text-black font-bold rounded-xl hover:shadow-lg hover:shadow-[#ffd400]/20 transition-all">Lưu thông tin</button>
+                <button id="btnCancelSupplier" type="button" class="px-8 py-4 bg-white/5 hover:bg-white/10 text-white font-bold rounded-xl border border-gray-700 transition-all">Hủy</button>
+            </div>
+        </form>
+    </div>
+</div>
+            </div>
+        </main>
+    </div>
+<script>
+const supplierFormNotice = document.getElementById('supplierFormNotice');
+
+function showNotice(message, type = 'error') {
+    const cls = type === 'error'
+        ? 'border-red-600 bg-red-900/20 text-red-300'
+        : 'border-green-600 bg-green-900/20 text-green-200';
+    supplierFormNotice.className = `mb-4 rounded border px-4 py-3 text-sm ${cls}`;
+    supplierFormNotice.textContent = message;
+}
+
+function hideNotice() {
+    supplierFormNotice.className = 'hidden mb-4 rounded border px-4 py-3 text-sm';
+    supplierFormNotice.textContent = '';
+}
+
+async function loadUser() {
+    try {
+        const me = await Auth.me();
+        if (me.success) {
+            const user = me.data || {};
+            document.getElementById('sideName').textContent = user.full_name || 'Quản lý kho';
+            setAvatar(document.getElementById('sideAvatar'), user.avatar, user.full_name);
+        }
+    } catch (e) {
+        // Ignore user info failure.
+    }
+}
+
+document.getElementById('supplierForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideNotice();
+
+    const inputs = e.target.querySelectorAll('input');
+    const data = {
+        name: inputs[0]?.value?.trim(),
+        contact_person: inputs[1]?.value?.trim(),
+        phone: inputs[2]?.value?.trim(),
+        email: inputs[3]?.value?.trim(),
+        address: inputs[4]?.value?.trim()
+    };
+
+    if (!data.name) {
+        showNotice('Vui lòng nhập tên nhà cung cấp.');
+        return;
+    }
+    if (!data.phone) {
+        showNotice('Vui lòng nhập số điện thoại nhà cung cấp.');
+        return;
+    }
+
+    const btn = document.getElementById('btnSaveSupplier');
+    btn.disabled = true;
+    btn.classList.add('opacity-60');
+
+    try {
+        const res = await Stock.addSupplier(data);
+        if (!res.success) {
+            showNotice(res.message || 'Không thể thêm nhà cung cấp mới.');
+            return;
+        }
+
+        showToast('Thêm nhà cung cấp thành công!');
+        showNotice('Thêm nhà cung cấp thành công, đang chuyển trang...', 'success');
+        setTimeout(() => {
+            location.href = 'supplier_list.html';
+        }, 900);
+    } catch (err) {
+        showNotice('Lỗi kết nối server. Vui lòng thử lại.');
+    } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+    }
+});
+
+document.getElementById('btnCancelSupplier').addEventListener('click', () => {
+    location.href = 'supplier_list.html';
+});
+
+loadUser();
+</script>
+</body>
+</html>
+
+
+

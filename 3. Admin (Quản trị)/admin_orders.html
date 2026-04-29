@@ -1,0 +1,149 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Đơn hàng - Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="../backend/assets/api.js"></script>
+    <script src="../backend/assets/admin-guard.js"></script>
+</head>
+<body class="bg-gray-100 font-sans text-sm">
+<div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-[#202124] text-white flex flex-col shrink-0">
+            <div class="h-16 flex items-center justify-center font-bold text-[#ffd400] text-xl border-b border-gray-700">MWG ADMIN</div>
+            <nav class="flex-1 py-4 space-y-1 overflow-y-auto">
+                <a href="admin_dashboard.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-chart-pie w-6"></i> Dashboard</a>
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Quản lý</div>
+                <a href="admin_users.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-users w-6"></i> Khách hàng</a>
+                <a href="admin_orders.html" class="flex items-center px-6 py-3 bg-[#ffd400]/10 text-[#ffd400] border-l-4 border-[#ffd400]"><i class="fas fa-shopping-cart w-6"></i> Đơn hàng</a>
+                <a href="admin_products.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-mobile-alt w-6"></i> Sản phẩm</a>
+                <a href="admin_vouchers.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-ticket-alt w-6"></i> Voucher</a>
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Cấu hình Loyalty</div>
+                <a href="admin_config_rate.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-percentage w-6"></i> Tỷ lệ tích điểm</a>
+                <a href="admin_config_tier.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-crown w-6"></i> Hạng thành viên</a>
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Báo cáo</div>
+                <a href="admin_report_loyalty.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-chart-line w-6"></i> Hiệu quả Loyalty</a>
+                <a href="admin_report_revenue.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-coins w-6"></i> Doanh thu</a>
+            </nav>
+            <div class="p-4 border-t border-gray-700 bg-black/20 text-center"><a href="../5. Trang phụ/index.html" class="text-xs text-gray-500 hover:text-[#ffd400]"><i class="fas fa-arrow-left mr-1"></i> Sitemap</a></div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col overflow-hidden">
+            <header class="h-16 bg-white border-b flex items-center justify-between px-8 shrink-0">
+                <h1 class="text-xl font-bold text-gray-800">Danh sách Đơn hàng</h1>
+                <div class="flex items-center gap-4">
+                    <div class="relative">
+                        <i class="fas fa-search absolute left-3 top-2.5 text-gray-400"></i>
+                        <input type="text" placeholder="Mã đơn, SĐT khách..." class="pl-10 pr-4 py-2 border rounded-full bg-gray-50 focus:outline-none w-64">
+                    </div>
+                    <button class="bg-gray-800 text-white px-4 py-2 rounded shadow hover:bg-black"><i class="fas fa-filter mr-2"></i> Lọc đơn</button>
+                </div>
+            </header>
+
+            <div class="flex-1 overflow-y-auto p-8">
+                <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-50 border-b text-gray-500 uppercase text-[11px] font-bold">
+                            <tr>
+                                <th class="p-4">Mã Đơn</th>
+                                <th class="p-4">Ngày tạo</th>
+                                <th class="p-4">Khách hàng</th>
+                                <th class="p-4">Tổng tiền</th>
+                                <th class="p-4 text-center">Loyalty (Điểm)</th>
+                                <th class="p-4">Trạng thái</th>
+                                <th class="p-4"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersBody" class="divide-y divide-gray-100">
+                            <tr>
+                                <td colspan="7" class="p-4 text-center text-gray-500">Đang tải đơn hàng...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+<script>
+const searchInput = document.querySelector('input[placeholder*="Mã đơn"]');
+const tbody = document.getElementById('ordersBody');
+
+function formatDateTime(v) {
+    if (!v) return '';
+    const d = new Date(v);
+    if (Number.isNaN(d.getTime())) return v;
+    const p = n => String(n).padStart(2, '0');
+    return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+async function loadOrders() {
+    const params = {};
+    const s = searchInput.value.trim();
+    if (s) params.search = s;
+
+    const me = await Auth.me('admin');
+    if (!me.success) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-red-500">${me.message || 'Bạn cần đăng nhập tài khoản admin'}</td></tr>`;
+        return;
+    }
+
+    try {
+        const res = await Admin.orders(params);
+        if (!res.success) {
+            tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-red-500">${res.message || 'Không tải được danh sách đơn hàng'}</td></tr>`;
+            return;
+        }
+
+        const orders = res?.data?.orders || [];
+        tbody.innerHTML = '';
+
+        if (!orders.length) {
+            tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-gray-500">Không có đơn hàng phù hợp</td></tr>';
+            return;
+        }
+
+        orders.forEach(o => {
+            const statusMap = {
+                completed: ['HOÀN TẤT','bg-green-100 text-green-700'],
+                processing: ['ĐANG XỬ LÝ','bg-yellow-100 text-yellow-700'],
+                pending: ['CHỜ XỬ LÝ','bg-yellow-100 text-yellow-700'],
+                shipped: ['ĐANG GIAO','bg-blue-100 text-blue-700'],
+                cancelled: ['ĐÃ HỦY','bg-red-100 text-red-700']
+            };
+            const [sText, sClass] = statusMap[o.order_status] || ['N/A','bg-gray-100 text-gray-500'];
+            const redeemed = Number(o.points_redeemed || 0);
+            const earned = Number(o.points_earned || 0);
+            const redeemedText = redeemed > 0 ? `-${formatPoints(redeemed)}` : '0';
+            const earnedSign = earned >= 0 ? '+' : '-';
+            const earnedClass = earned >= 0 ? 'text-green-500' : 'text-red-500';
+            tbody.innerHTML += `<tr class="hover:bg-gray-50">
+                <td class="p-4 font-mono font-bold text-blue-600">${o.order_number || ('#' + o.id)}</td>
+                <td class="p-4 text-gray-500">${formatDateTime(o.order_date || o.created_at || '')}</td>
+                <td class="p-4"><div class="font-bold">${o.customer_name || ''}</div><div class="text-xs text-gray-400 italic">${o.customer_phone || ''}</div></td>
+                <td class="p-4 font-bold">${formatMoney(o.total_amount || 0)}</td>
+                <td class="p-4 text-center">
+                    <span class="text-red-500 font-bold">${redeemedText}</span> / <span class="${earnedClass} font-bold">${earnedSign}${formatPoints(Math.abs(earned))}</span>
+                </td>
+                <td class="p-4"><span class="${sClass} px-2 py-1 rounded-full text-[10px] font-bold">${sText}</span></td>
+                <td class="p-4 text-right"><a href="admin_order_detail.html?id=${o.id}" class="text-gray-400 hover:text-blue-600"><i class="fas fa-eye"></i></a></td>
+            </tr>`;
+        });
+    } catch(e) {
+        console.error(e);
+        tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-red-500">Lỗi kết nối server</td></tr>';
+    }
+}
+searchInput.addEventListener('input', () => { clearTimeout(searchInput._t); searchInput._t = setTimeout(loadOrders, 400); });
+loadOrders();
+</script>
+</body>
+</html>
+
+
+
+
+
+

@@ -1,0 +1,183 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Bán hàng - TGDD POS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>.scrollbar-hide::-webkit-scrollbar { display: none; }</style>
+</head>
+<body class="bg-[#1e1e1e] text-gray-200 h-screen overflow-hidden flex font-sans">
+    <div class="flex-1 flex flex-col border-r border-gray-700">
+        <div class="h-16 border-b border-gray-700 flex items-center px-4 gap-4 bg-[#252525]">
+            <a href="/Demo-main/5. Trang phụ/index.html" class="bg-black text-[#ffd400] font-bold px-3 py-1 rounded text-sm">HOME</a>
+            <div class="relative flex-1">
+                <i class="fas fa-search absolute left-3 top-3 text-gray-500"></i>
+                <input type="text" placeholder="Tìm tên sản phẩm, mã SKU..." class="w-full bg-[#333] text-white pl-10 pr-4 py-2 rounded focus:outline-none focus:ring-1 focus:ring-[#ffd400]">
+            </div>
+            <div class="flex gap-2">
+                <button class="bg-[#ffd400] text-black px-4 py-2 rounded font-bold text-sm">Điện thoại</button>
+                <button class="bg-[#333] hover:bg-gray-600 px-4 py-2 rounded text-sm transition">Phụ kiện</button>
+            </div>
+        </div>
+
+        <div id="posProducts" class="flex-1 overflow-y-auto p-4 bg-[#1e1e1e]">
+            <div class="text-center text-gray-500 py-12"><i class="fas fa-spinner fa-spin"></i> Đang tải sản phẩm...</div>
+        </div>
+    </div>
+
+    <div class="w-[400px] bg-[#1a1a1a] flex flex-col">
+        <div class="p-4 border-b border-gray-700 bg-[#252525]">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-xs text-gray-400 font-bold uppercase">Khách hàng</span>
+                <div class="flex items-center gap-3 text-xs">
+                    <a href="pos_return.html" class="text-orange-400 hover:underline"><i class="fas fa-undo-alt"></i> Đổi trả (F8)</a>
+                    <a href="pos_lookup.html" class="text-[#ffd400] hover:underline"><i class="fas fa-search"></i> Tìm khách (F4)</a>
+                </div>
+            </div>
+            <div id="customerBox" class="flex items-center gap-3 text-gray-500 border border-dashed border-gray-600 p-3 rounded justify-center cursor-pointer hover:bg-gray-700 transition" onclick="window.location.href='pos_lookup.html'">
+                <i class="fas fa-user-plus"></i>
+                <span>Khách lẻ (Vãng lai)</span>
+            </div>
+        </div>
+
+        <div id="posCartItems" class="flex-1 overflow-y-auto p-4 space-y-4">
+            <div class="text-center text-gray-600 py-8">Chưa có sản phẩm</div>
+        </div>
+
+        <div class="p-4 bg-[#111] border-t border-gray-700">
+            <div class="flex justify-between text-lg font-bold mb-4">
+                <span>Tổng tiền:</span>
+                <span id="posTotal" class="text-[#ffd400]">0₫</span>
+            </div>
+            <button onclick="goPayment()" class="block w-full bg-gray-700 text-gray-300 font-bold py-4 rounded text-center text-lg uppercase hover:bg-[#ffd400] hover:text-black transition">
+                Thanh toán (F9)
+            </button>
+        </div>
+    </div>
+    <script src="/Demo-main/backend/assets/api.js"></script>
+    <script>
+    function safeParseSession(key, fallbackValue) {
+        try {
+            const raw = sessionStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallbackValue;
+        } catch (_) {
+            return fallbackValue;
+        }
+    }
+
+    let posCart = safeParseSession('pos_cart', []);
+    let posCustomer = safeParseSession('pos_customer', null);
+
+    function renderPosCustomer() {
+        const box = document.getElementById('customerBox');
+        if (!box) return;
+
+        if (posCustomer && posCustomer.id) {
+            box.className = 'border border-[#ffd400]/40 bg-[#1f2a38] p-3 rounded cursor-pointer hover:bg-[#243246] transition';
+            box.innerHTML = `
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-full bg-[#ffd400] text-black flex items-center justify-center font-bold text-lg">${(posCustomer.full_name || '?').charAt(0).toUpperCase()}</div>
+                        <div class="min-w-0">
+                            <div class="font-bold text-white truncate">${posCustomer.full_name || 'Thành viên'}</div>
+                            <div class="text-xs text-gray-300 truncate">${posCustomer.phone || ''}${posCustomer.email ? ' | ' + posCustomer.email : ''}</div>
+                            <div class="text-xs text-green-400">${formatPoints(posCustomer.available_points || 0)} điểm • ${posCustomer.tier_name || 'Member'}</div>
+                        </div>
+                    </div>
+                    <button onclick="event.stopPropagation(); clearPosCustomer();" class="text-[11px] px-2 py-1 rounded bg-red-500/20 text-red-300 hover:bg-red-500/30">Bỏ chọn</button>
+                </div>
+            `;
+        } else {
+            box.className = 'flex items-center gap-3 text-gray-500 border border-dashed border-gray-600 p-3 rounded justify-center cursor-pointer hover:bg-gray-700 transition';
+            box.innerHTML = '<i class="fas fa-user-plus"></i><span>Khách lẻ (Vãng lai)</span>';
+        }
+    }
+
+    function clearPosCustomer() {
+        posCustomer = null;
+        sessionStorage.removeItem('pos_customer');
+        renderPosCustomer();
+    }
+
+    (async function() {
+        renderPosCustomer();
+        try {
+            const res = await Products.list({ limit: 20 });
+            const container = document.getElementById('posProducts');
+            if (res.success && res.data.products && res.data.products.length) {
+                container.innerHTML = '<div class="grid grid-cols-4 gap-4">' + res.data.products.map(p => `
+                    <div class="bg-[#2c2c2c] p-3 rounded hover:ring-2 ring-[#ffd400] cursor-pointer group" onclick="addToPos(${p.id},'${p.name.replace(/'/g,"\\'")  }',${p.price},'${getProductImage(p.image_url, '150x150')}')">
+                        <div class="bg-white h-32 rounded flex items-center justify-center mb-2">
+                            <img src="${getProductImage(p.image_url, '150x150')}" onerror="handleProductImageError(this, '150x150')" class="h-24 object-contain">
+                        </div>
+                        <div class="font-bold text-sm truncate">${p.name}</div>
+                        <div class="text-[#ffd400] font-bold">${formatMoney(p.price)}</div>
+                    </div>
+                `).join('') + '</div>';
+            } else { container.innerHTML = '<div class="text-center text-gray-500 py-12">Không có sản phẩm</div>'; }
+        } catch(e) { document.getElementById('posProducts').innerHTML = '<div class="text-center text-red-400 py-12">Lỗi tải sản phẩm</div>'; }
+        renderPosCart();
+    })();
+
+    function addToPos(id, name, price, img) {
+        renderPosCustomer();
+        const existing = posCart.find(i => i.id === id);
+        if (existing) existing.qty++;
+        else posCart.push({ id, name, price, img, qty: 1 });
+        savePosCart();
+    }
+    function removePosItem(id) {
+        posCart = posCart.filter(i => i.id !== id);
+        savePosCart();
+    }
+    function savePosCart() {
+        sessionStorage.setItem('pos_cart', JSON.stringify(posCart));
+        renderPosCart();
+    }
+    function renderPosCart() {
+        const container = document.getElementById('posCartItems');
+        if (!posCart.length) {
+            container.innerHTML = '<div class="text-center text-gray-600 py-8">Chưa có sản phẩm</div>';
+            document.getElementById('posTotal').textContent = '0₫';
+            return;
+        }
+        let total = 0;
+        container.innerHTML = posCart.map(i => {
+            total += i.price * i.qty;
+            return `<div class="flex justify-between items-start text-sm pb-3 border-b border-gray-800">
+                <div>
+                    <div class="font-bold">${i.name}</div>
+                    <button onclick="removePosItem(${i.id})" class="text-xs text-red-500 hover:underline mt-1">Xóa</button>
+                </div>
+                <div class="text-right">
+                    <div class="text-[#ffd400]">${formatMoney(i.price)}</div>
+                    <div class="text-xs text-gray-500 mt-1">x ${i.qty}</div>
+                </div>
+            </div>`;
+        }).join('');
+        document.getElementById('posTotal').textContent = formatMoney(total);
+    }
+    function goPayment() {
+        if (!posCart.length) return;
+        window.location.href = 'pos_payment.html';
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'F4') {
+            e.preventDefault();
+            window.location.href = 'pos_lookup.html';
+        }
+        if (e.key === 'F8') {
+            e.preventDefault();
+            window.location.href = 'pos_return.html';
+        }
+        if (e.key === 'F9') {
+            e.preventDefault();
+            goPayment();
+        }
+    });
+    </script>
+</body>
+</html>
+

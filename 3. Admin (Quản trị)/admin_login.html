@@ -1,0 +1,136 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập Admin - TGDĐ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="../backend/assets/api.js"></script>
+</head>
+<body class="min-h-screen bg-gray-100 font-sans text-gray-800">
+    <div class="min-h-screen grid lg:grid-cols-2">
+        <div class="hidden lg:flex bg-[#111827] text-white p-12 flex-col justify-between">
+            <div>
+                <div class="text-[#ffd400] font-bold text-2xl tracking-wide">MWG ADMIN</div>
+                <h1 class="text-4xl font-bold mt-12 leading-tight">Bảng điều khiển quản trị Loyalty</h1>
+                <p class="text-gray-300 mt-4">Sử dụng tài khoản quản trị để truy cập phân hệ Admin và dữ liệu báo cáo thực tế.</p>
+            </div>
+            <div class="text-sm text-gray-400">Thế Giới Di Động Loyalty Platform</div>
+        </div>
+
+        <div class="flex items-center justify-center p-6">
+            <div class="w-full max-w-md bg-white border border-gray-200 rounded-xl shadow-lg p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold">Đăng nhập Admin</h2>
+                    <a href="../5. Trang phụ/index.html" class="text-sm text-blue-600 hover:underline">Sitemap</a>
+                </div>
+
+                <div id="loginError" class="hidden mb-4 bg-red-50 border border-red-200 text-red-600 text-sm p-3 rounded"></div>
+
+                <form id="adminLoginForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-600 mb-1">Số điện thoại hoặc Email</label>
+                        <input id="adminLogin" type="text" class="w-full border rounded-lg px-4 py-3 outline-none focus:border-[#ffd400] focus:ring-1 focus:ring-[#ffd400]" placeholder="Ví dụ: admin, 0900000099 hoặc admin@tgdd.vn" autocomplete="username">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-600 mb-1">Mật khẩu</label>
+                        <input id="adminPassword" type="password" class="w-full border rounded-lg px-4 py-3 outline-none focus:border-[#ffd400] focus:ring-1 focus:ring-[#ffd400]" placeholder="Nhập mật khẩu" autocomplete="current-password">
+                    </div>
+
+                    <button id="adminLoginBtn" type="submit" class="w-full bg-black text-[#ffd400] font-bold py-3 rounded-lg hover:bg-gray-800 transition">
+                        ĐĂNG NHẬP PHÂN HỆ ADMIN
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+<script>
+const DEFAULT_ADMIN_HOME = '/Demo-main/3. Admin (Quản trị)/admin_dashboard.html';
+
+function getNextUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const raw = params.get('next') || DEFAULT_ADMIN_HOME;
+
+    const candidates = [raw];
+    try {
+        candidates.push(decodeURIComponent(raw));
+    } catch (e) {
+        // Keep original candidate only
+    }
+
+    const valid = candidates.find(v =>
+        typeof v === 'string' &&
+        (v.startsWith('/Demo-main/3. Admin (Quản trị)/') || v.startsWith('/Demo-main/3.%20Admin%20(Qu%E1%BA%A3n%20tr%E1%BB%8B)/'))
+    );
+
+    if (!valid) {
+        return DEFAULT_ADMIN_HOME;
+    }
+
+    return valid;
+}
+
+async function ensureNotAlreadyLoggedIn() {
+    try {
+        const me = await Auth.me('admin');
+        if (me.success) {
+            window.location.replace(getNextUrl());
+        }
+    } catch (e) {
+        // Ignore
+    }
+}
+
+document.getElementById('adminLoginForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const login = document.getElementById('adminLogin').value.trim();
+    const password = document.getElementById('adminPassword').value;
+    const btn = document.getElementById('adminLoginBtn');
+    const errorBox = document.getElementById('loginError');
+
+    errorBox.classList.add('hidden');
+    if (!login || !password) {
+        errorBox.textContent = 'Vui lòng nhập đầy đủ thông tin';
+        errorBox.classList.remove('hidden');
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Đang đăng nhập...';
+
+    try {
+        const normalizedLogin = String(login).toLowerCase() === 'admin' ? 'admin@tgdd.vn' : login;
+        const res = await Auth.login(normalizedLogin, password);
+        if (!res.success) {
+            errorBox.textContent = res.message || 'Đăng nhập thất bại';
+            errorBox.classList.remove('hidden');
+            return;
+        }
+
+        const role = res?.data?.user?.role;
+        if (role !== 'admin') {
+            await Auth.logout();
+            errorBox.textContent = 'Tài khoản này không có quyền truy cập phân hệ Admin';
+            errorBox.classList.remove('hidden');
+            return;
+        }
+
+        window.location.replace(getNextUrl());
+    } catch (err) {
+        errorBox.textContent = 'Lỗi kết nối server';
+        errorBox.classList.remove('hidden');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'ĐĂNG NHẬP PHÂN HỆ ADMIN';
+    }
+});
+
+ensureNotAlreadyLoggedIn();
+</script>
+</body>
+</html>
+
+
+

@@ -1,0 +1,188 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trang chủ - Thế Giới Di Động</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .tgdd-header { background-color: #ffd400; }
+        .gold-card { background: linear-gradient(135deg, #FFD700 0%, #B8860B 100%); }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans text-gray-800">
+    <a id="section1PortalBtn" href="/Demo-main/5. Trang phụ/index.html" style="position:fixed;right:14px;bottom:14px;z-index:9999;padding:9px 12px;background:#111;color:#ffd400;border:1px solid #ffd400;border-radius:10px;font:700 12px/1 Arial,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);">Trang phụ</a>
+<header class="tgdd-header h-[60px] sticky top-0 z-50 shadow-md">
+        <div class="container mx-auto max-w-6xl px-6 h-full flex items-center justify-between">
+            <a href="home.html" class="flex items-center gap-2 font-bold text-lg">
+                <span class="bg-black text-[#ffd400] p-1 rounded">MWG</span> Thegioididong
+            </a>
+            <div class="flex-1 mx-10">
+                <div class="relative max-w-2xl mx-auto">
+                    <form onsubmit="event.preventDefault(); const q=this.querySelector('input').value.trim(); if(q) window.location.href='product_list.html?search='+encodeURIComponent(q);">
+                        <input type="text" id="homeSearch" class="w-full h-10 rounded-full px-4 pr-10 outline-none border-none shadow-sm" placeholder="Bạn tìm gì hôm nay...">
+                        <button type="submit" class="absolute right-3 top-2 text-gray-500"><i class="fas fa-search"></i></button>
+                    </form>
+                </div>
+            </div>
+             <div class="flex items-center gap-6 text-sm font-medium">
+                <a href="cart.html" class="hover:text-white flex items-center gap-1"><i class="fas fa-shopping-cart"></i> Giỏ hàng</a>
+                <a href="profile_dashboard.html" class="hover:text-white flex items-center gap-2" id="headerUser">
+                    <div id="headerAvatar" class="w-8 h-8 bg-white rounded-full flex items-center justify-center font-bold text-yellow-600 border border-yellow-600 overflow-hidden">?</div>
+                    <span id="headerName">...</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto max-w-6xl px-6 py-8">
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="md:col-span-2 rounded-2xl overflow-hidden shadow-lg relative group">
+                <img src="https://cdn2.cellphones.com.vn/insecure/rs:fill:1036:450/q:100/plain/https://dashboard.cellphones.com.vn/storage/iphone-17-pro-max-home-0126-v2.png" class="w-full h-full object-cover transform group-hover:scale-105 transition duration-700">
+                <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/70 to-transparent p-6">
+                    <h2 class="text-white text-2xl font-bold">iPhone 17 Series</h2>
+                    <p class="text-gray-200 text-sm mt-1">Titan tự nhiên. Tích điểm x1.2 cho thành viên Gold.</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 shadow-lg border border-gray-100 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <div class="text-sm text-gray-500">Xin chào,</div>
+                            <div id="cardName" class="font-bold text-xl">...</div>
+                        </div>
+                        <a href="profile_dashboard.html" class="text-yellow-600 hover:text-yellow-700"><i class="fas fa-cog"></i></a>
+                    </div>
+                    <div class="gold-card rounded-xl p-4 text-white shadow-md mb-4 relative overflow-hidden">
+                        <i class="fas fa-crown absolute -bottom-4 -right-4 text-6xl text-white/20"></i>
+                        <div class="flex justify-between items-center mb-2">
+                            <span id="cardTier" class="text-xs font-bold uppercase bg-black/20 px-2 py-0.5 rounded">...</span>
+                            <i class="fas fa-wifi rotate-90 text-xs"></i>
+                        </div>
+                        <div id="cardPoints" class="text-2xl font-bold tracking-wider">0</div>
+                        <div class="text-[10px] opacity-90">Điểm tích lũy khả dụng</div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-3 text-center text-sm">
+                    <a href="profile_vouchers.html" class="bg-gray-50 hover:bg-yellow-50 p-2 rounded border transition cursor-pointer">
+                        <i class="fas fa-ticket-alt text-red-500 mb-1 block text-lg"></i> Voucher
+                    </a>
+                    <a href="profile_wallet.html" class="bg-gray-50 hover:bg-green-50 p-2 rounded border transition cursor-pointer">
+                        <i class="fas fa-wallet text-green-500 mb-1 block text-lg"></i> Ví điểm
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-10">
+            <h2 class="font-bold text-xl mb-4">Danh mục nổi bật</h2>
+            <div class="grid grid-cols-2 md:grid-cols-6 gap-4">
+                <a href="product_list.html" class="bg-white p-4 rounded-xl shadow-sm hover:shadow-md transition text-center group border border-gray-100">
+                    <div class="w-12 h-12 mx-auto bg-gray-100 rounded-full flex items-center justify-center mb-2 group-hover:bg-[#ffd400] transition">
+                        <i class="fas fa-mobile-alt text-xl"></i>
+                    </div>
+                    <span class="text-sm font-semibold">Điện thoại</span>
+                </a>
+                <a href="#" class="bg-white p-4 rounded-xl shadow-sm hover:shadow-md transition text-center group border border-gray-100">
+                    <div class="w-12 h-12 mx-auto bg-gray-100 rounded-full flex items-center justify-center mb-2 group-hover:bg-[#ffd400] transition">
+                        <i class="fas fa-laptop text-xl"></i>
+                    </div>
+                    <span class="text-sm font-semibold">Laptop</span>
+                </a>
+                <a href="#" class="bg-white p-4 rounded-xl shadow-sm hover:shadow-md transition text-center group border border-gray-100">
+                    <div class="w-12 h-12 mx-auto bg-gray-100 rounded-full flex items-center justify-center mb-2 group-hover:bg-[#ffd400] transition">
+                        <i class="fas fa-tablet-alt text-xl"></i>
+                    </div>
+                    <span class="text-sm font-semibold">Tablet</span>
+                </a>
+                <a href="#" class="bg-white p-4 rounded-xl shadow-sm hover:shadow-md transition text-center group border border-gray-100">
+                    <div class="w-12 h-12 mx-auto bg-gray-100 rounded-full flex items-center justify-center mb-2 group-hover:bg-[#ffd400] transition">
+                        <i class="fas fa-headphones text-xl"></i>
+                    </div>
+                    <span class="text-sm font-semibold">Phụ kiện</span>
+                </a>
+                <a href="#" class="bg-white p-4 rounded-xl shadow-sm hover:shadow-md transition text-center group border border-gray-100">
+                    <div class="w-12 h-12 mx-auto bg-gray-100 rounded-full flex items-center justify-center mb-2 group-hover:bg-[#ffd400] transition">
+                        <i class="fas fa-clock text-xl"></i>
+                    </div>
+                    <span class="text-sm font-semibold">Đồng hồ</span>
+                </a>
+                <a href="#" class="bg-white p-4 rounded-xl shadow-sm hover:shadow-md transition text-center group border border-gray-100">
+                    <div class="w-12 h-12 mx-auto bg-gray-100 rounded-full flex items-center justify-center mb-2 group-hover:bg-[#ffd400] transition">
+                        <i class="fas fa-sim-card text-xl"></i>
+                    </div>
+                    <span class="text-sm font-semibold">Sim, Thẻ cào</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="font-bold text-2xl text-gray-800">Gợi ý cho bạn</h2>
+                <a href="product_list.html" class="text-blue-600 font-semibold text-sm hover:underline">Xem tất cả <i class="fas fa-arrow-right ml-1"></i></a>
+            </div>
+            
+            <div id="productGrid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                <div class="col-span-full text-center text-gray-400 py-8"><i class="fas fa-spinner fa-spin"></i> Đang tải sản phẩm...</div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-white border-t py-6 mt-8">
+        <div class="container mx-auto max-w-6xl px-6 text-center text-gray-500 text-sm">
+            &copy; 2026 Công ty Cổ Phần Thế Giới Di Động. Demo System for Education.
+        </div>
+    </footer>
+    <script src="/Demo-main/backend/assets/api.js"></script>
+    <script>
+    (async function() {
+        // Load user info
+        try {
+            const me = await apiCall('/auth/me.php?role=customer');
+            if (me.success) {
+                const u = me.data;
+                setAvatar(document.getElementById('headerAvatar'), u.avatar, u.full_name);
+                document.getElementById('headerName').textContent = u.full_name;
+                document.getElementById('cardName').textContent = u.full_name;
+                document.getElementById('cardTier').textContent = (u.tier_name || 'Member') + ' Member';
+                document.getElementById('cardPoints').textContent = formatPoints(u.available_points || 0);
+            }
+        } catch(e) {}
+
+        // Load products
+        try {
+            const res = await Products.list({ limit: 10 });
+            const grid = document.getElementById('productGrid');
+            if (res.success && res.data.products && res.data.products.length) {
+                grid.innerHTML = res.data.products.map(p => {
+                    const pts = Math.floor(p.price / 100000);
+                    return `<div class="bg-white p-4 rounded-xl shadow-sm hover:shadow-xl transition border border-gray-100 group">
+                        <a href="product_detail.html?id=${p.id}">
+                            <div class="relative mb-3 overflow-hidden">
+                                <img src="${getProductImage(p.image_url, '300x300')}" onerror="handleProductImageError(this, '300x300')" class="w-full aspect-square object-contain group-hover:scale-105 transition duration-500">
+                            </div>
+                            <h3 class="font-bold text-sm text-gray-800 mb-1 line-clamp-2 h-10">${p.name}</h3>
+                            <div class="text-red-600 font-bold text-lg">${formatMoney(p.price)}</div>
+                            <div class="mt-3 flex items-center gap-1 bg-yellow-50 border border-yellow-100 rounded px-2 py-1 w-fit">
+                                <i class="fas fa-coins text-yellow-500 text-xs"></i>
+                                <span class="text-[10px] font-bold text-yellow-700">Tích ${pts} điểm</span>
+                            </div>
+                        </a>
+                    </div>`;
+                }).join('');
+            } else { grid.innerHTML = '<div class="col-span-full text-center text-gray-400 py-8">Chưa có sản phẩm</div>'; }
+        } catch(e) { document.getElementById('productGrid').innerHTML = '<div class="col-span-full text-center text-red-400 py-8">Lỗi tải sản phẩm</div>'; }
+    })();
+    </script>
+</body>
+</html>
+
+
+
+
+
+

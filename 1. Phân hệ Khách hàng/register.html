@@ -1,0 +1,268 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Đăng ký - TGDĐ (Web)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <style> :root{--tgdd-yellow:#ffd400} </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800">
+    <a id="section1PortalBtn" href="/Demo-main/5. Trang phụ/index.html" style="position:fixed;right:14px;bottom:14px;z-index:9999;padding:9px 12px;background:#111;color:#ffd400;border:1px solid #ffd400;border-radius:10px;font:700 12px/1 Arial,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);">Trang phụ</a>
+<header class="bg-[var(--tgdd-yellow)]">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center gap-6">
+            <a href="home.html" class="flex items-center gap-3">
+                <div class="font-bold text-black text-xl">MWG</div>
+                <div class="text-black/80 font-semibold">Thegioididong</div>
+            </a>
+            <div class="flex-1">
+                <div class="max-w-xl mx-auto">
+                    <input placeholder="Bạn tìm gì..." class="w-full rounded-full px-4 py-2 outline-none border border-black/10" />
+                </div>
+            </div>
+            <nav class="flex items-center gap-6">
+                <a href="cart.html" class="text-black/90 flex items-center gap-2"><i class="fas fa-shopping-cart"></i> Giỏ hàng</a>
+                <a href="login.html" class="text-black/90 flex items-center gap-2 font-bold hover:underline">
+                    <i class="fas fa-sign-in-alt"></i> Đăng nhập
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-6 py-16">
+        <div class="bg-white rounded-xl shadow p-10 mx-auto max-w-2xl">
+            <h1 class="text-2xl font-bold mb-4">Tạo tài khoản mới</h1>
+            <p class="text-sm text-gray-500 mb-6">Tạo tài khoản để tích điểm và nhận ưu đãi</p>
+            <form id="registerForm" onsubmit="return false;" class="grid grid-cols-2 gap-4">
+                <div id="regError" class="col-span-2 hidden bg-red-50 border border-red-200 text-red-600 text-sm p-3 rounded"></div>
+                <div class="col-span-2 md:col-span-2">
+                    <label class="block text-sm text-gray-600 mb-1">Họ và tên</label>
+                    <input id="regName" class="w-full border rounded px-3 py-2" placeholder="Nguyễn Văn A" oninput="validateName(this)" />
+                    <p id="nameHint" class="text-xs mt-1 text-red-500 hidden">Họ tên chỉ được chứa chữ cái và khoảng trắng</p>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-600 mb-1">Số điện thoại</label>
+                    <input id="regPhone" class="w-full border rounded px-3 py-2" placeholder="09xx..." />
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-600 mb-1">Email (tuỳ chọn)</label>
+                    <input id="regEmail" type="email" class="w-full border rounded px-3 py-2" placeholder="email@domain.com" oninput="validateEmail(this)" />
+                    <p id="emailHint" class="text-xs mt-1 text-red-500 hidden">Email không hợp lệ</p>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-600 mb-1">Mật khẩu <span class="text-gray-400">(tối thiểu 8 ký tự)</span></label>
+                    <input id="regPass" type="password" class="w-full border rounded px-3 py-2" oninput="checkPasswordStrength(this.value)" />
+                    <div id="passStrength" class="mt-1.5 hidden">
+                        <div class="flex gap-1 mb-1">
+                            <div id="bar1" class="h-1 flex-1 rounded bg-gray-200"></div>
+                            <div id="bar2" class="h-1 flex-1 rounded bg-gray-200"></div>
+                            <div id="bar3" class="h-1 flex-1 rounded bg-gray-200"></div>
+                            <div id="bar4" class="h-1 flex-1 rounded bg-gray-200"></div>
+                        </div>
+                        <p id="passLabel" class="text-xs"></p>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-600 mb-1">Xác nhận mật khẩu</label>
+                    <input id="regPass2" type="password" class="w-full border rounded px-3 py-2" oninput="checkPassMatch()" />
+                    <p id="passMatchHint" class="text-xs mt-1 hidden"></p>
+                </div>
+                <div class="col-span-2">
+                    <button type="submit" id="regBtn" class="w-full bg-black text-[var(--tgdd-yellow)] font-bold py-3 rounded hover:bg-gray-800 transition">ĐĂNG KÝ</button>
+                </div>
+                <div class="col-span-2">
+                    <div class="relative my-2">
+                        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-gray-200"></div></div>
+                        <div class="relative flex justify-center text-sm"><span class="px-2 bg-white text-gray-500">Hoặc đăng ký bằng</span></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 mt-3">
+                        <button type="button" onclick="registerWithGoogle()" class="flex items-center justify-center gap-2 border py-2.5 rounded-lg hover:bg-gray-50 transition">
+                            <img src="https://www.svgrepo.com/show/475656/google-color.svg" class="w-5 h-5"> Google
+                        </button>
+                        <button type="button" onclick="registerWithFacebook()" class="flex items-center justify-center gap-2 border py-2.5 rounded-lg hover:bg-gray-50 transition">
+                            <img src="https://www.svgrepo.com/show/475647/facebook-color.svg" class="w-5 h-5"> Facebook
+                        </button>
+                    </div>
+                </div>
+                <div class="col-span-2 text-sm text-center text-gray-500">Đã có tài khoản? <a href="login.html" class="text-blue-600 hover:underline">Đăng nhập</a></div>
+            </form>
+        </div>
+    </main>
+    <script src="/Demo-main/backend/assets/api.js"></script>
+    <script>
+    // ==========================================
+    // VALIDATION HELPERS
+    // ==========================================
+    const nameRegex = /^[a-zA-ZÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚĂĐĨŨƠàáâãèéêìíòóôõùúăđĩũơƯĂẠẢẤẦẨẪẬẮẰẲẴẶẸẺẼỀỀỂẾưăạảấầẩẫậắằẳẵặẹẻẽềềểếỄỆỈỊỌỎỐỒỔỖỘỚỜỞỠỢỤỦỨỪễệỉịọỏốồổỗộớờởỡợụủứừỬỮỰỲỴÝỶỸửữựỳỵýỷỹ\s]+$/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    function validateName(input) {
+        const hint = document.getElementById('nameHint');
+        const val = input.value.trim();
+        if (val && !nameRegex.test(val)) {
+            hint.classList.remove('hidden');
+            input.classList.add('border-red-400');
+            input.classList.remove('border-green-400');
+        } else {
+            hint.classList.add('hidden');
+            input.classList.remove('border-red-400');
+            if (val) input.classList.add('border-green-400');
+            else input.classList.remove('border-green-400');
+        }
+    }
+
+    function validateEmail(input) {
+        const hint = document.getElementById('emailHint');
+        const val = input.value.trim();
+        if (val && !emailRegex.test(val)) {
+            hint.classList.remove('hidden');
+            input.classList.add('border-red-400');
+            input.classList.remove('border-green-400');
+        } else {
+            hint.classList.add('hidden');
+            input.classList.remove('border-red-400');
+            if (val) input.classList.add('border-green-400');
+            else input.classList.remove('border-green-400');
+        }
+    }
+
+    function checkPasswordStrength(pw) {
+        const container = document.getElementById('passStrength');
+        const bars = [document.getElementById('bar1'), document.getElementById('bar2'), document.getElementById('bar3'), document.getElementById('bar4')];
+        const label = document.getElementById('passLabel');
+        if (!pw) { container.classList.add('hidden'); return; }
+        container.classList.remove('hidden');
+
+        let score = 0;
+        if (pw.length >= 8) score++;
+        if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score++;
+        if (/\d/.test(pw)) score++;
+        if (/[^a-zA-Z0-9]/.test(pw)) score++;
+
+        const colors = ['bg-red-500', 'bg-orange-400', 'bg-yellow-400', 'bg-green-500'];
+        const labels = ['Rất yếu', 'Yếu', 'Trung bình', 'Mạnh'];
+        const textColors = ['text-red-500', 'text-orange-400', 'text-yellow-500', 'text-green-500'];
+
+        bars.forEach((b, i) => {
+            b.className = 'h-1 flex-1 rounded ' + (i < score ? colors[score - 1] : 'bg-gray-200');
+        });
+        label.className = 'text-xs ' + textColors[score - 1];
+        label.textContent = pw.length < 8 ? 'Tối thiểu 8 ký tự' : labels[score - 1];
+        if (pw.length < 8) { label.className = 'text-xs text-red-500'; }
+    }
+
+    function checkPassMatch() {
+        const pw = document.getElementById('regPass').value;
+        const pw2 = document.getElementById('regPass2').value;
+        const hint = document.getElementById('passMatchHint');
+        if (!pw2) { hint.classList.add('hidden'); return; }
+        if (pw !== pw2) {
+            hint.textContent = 'Mật khẩu không khớp';
+            hint.className = 'text-xs mt-1 text-red-500';
+        } else {
+            hint.textContent = 'Mật khẩu khớp ✓';
+            hint.className = 'text-xs mt-1 text-green-500';
+        }
+    }
+
+    // ==========================================
+    // FORM SUBMIT
+    // ==========================================
+    document.getElementById('registerForm').addEventListener('submit', async function() {
+        const name = document.getElementById('regName').value.trim();
+        const phone = document.getElementById('regPhone').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const password = document.getElementById('regPass').value;
+        const password2 = document.getElementById('regPass2').value;
+        const errDiv = document.getElementById('regError');
+        const btn = document.getElementById('regBtn');
+        errDiv.classList.add('hidden');
+        if (!name || !phone || !password) { errDiv.textContent = 'Vui lòng nhập đầy đủ thông tin bắt buộc'; errDiv.classList.remove('hidden'); return; }
+        if (!nameRegex.test(name)) { errDiv.textContent = 'Họ tên chỉ được chứa chữ cái và khoảng trắng'; errDiv.classList.remove('hidden'); return; }
+        if (email && !emailRegex.test(email)) { errDiv.textContent = 'Email không hợp lệ'; errDiv.classList.remove('hidden'); return; }
+        if (password.length < 8) { errDiv.textContent = 'Mật khẩu tối thiểu 8 ký tự'; errDiv.classList.remove('hidden'); return; }
+        if (password !== password2) { errDiv.textContent = 'Mật khẩu xác nhận không khớp'; errDiv.classList.remove('hidden'); return; }
+        btn.disabled = true; btn.textContent = 'Đang xử lý...';
+        try {
+            const res = await Auth.register({ full_name: name, phone, password, confirm_password: password2, email: email || undefined });
+            if (res.success) { alert('Đăng ký thành công! Vui lòng đăng nhập.'); window.location.href = 'login.html'; }
+            else { errDiv.textContent = res.message || 'Đăng ký thất bại'; errDiv.classList.remove('hidden'); }
+        } catch(e) { errDiv.textContent = 'Lỗi kết nối server'; errDiv.classList.remove('hidden'); }
+        btn.disabled = false; btn.textContent = 'ĐĂNG KÝ';
+    });
+
+    // ==========================================
+    // SOCIAL LOGIN (Google / Facebook)
+    // ==========================================
+    const GOOGLE_CLIENT_ID = '387138402103-je6cb57goakioq5c1eiuou9k889il9g6.apps.googleusercontent.com';
+    const FACEBOOK_APP_ID = '940135635607504';
+
+    async function handleSocialLogin(provider, token) {
+        const errDiv = document.getElementById('regError');
+        errDiv.classList.add('hidden');
+        try {
+            const res = await Auth.socialLogin(provider, token);
+            if (res.success) { window.location.href = 'home.html'; }
+            else { errDiv.textContent = res.message || 'Đăng ký bằng ' + provider + ' thất bại'; errDiv.classList.remove('hidden'); }
+        } catch(e) { errDiv.textContent = 'Lỗi kết nối server'; errDiv.classList.remove('hidden'); }
+    }
+
+    let googleClient = null;
+    function initGoogleClient() {
+        if (typeof google === 'undefined' || !google.accounts) return;
+        googleClient = google.accounts.oauth2.initTokenClient({
+            client_id: GOOGLE_CLIENT_ID,
+            scope: 'openid email profile',
+            callback: async function(tokenResponse) {
+                if (tokenResponse.access_token) {
+                    handleSocialLogin('google', tokenResponse.access_token);
+                }
+            }
+        });
+    }
+    window.addEventListener('load', function() { setTimeout(initGoogleClient, 500); });
+
+    function registerWithGoogle() {
+        if (GOOGLE_CLIENT_ID.includes('YOUR_')) {
+            alert('Chưa cấu hình Google Client ID.');
+            return;
+        }
+        if (!googleClient) initGoogleClient();
+        if (googleClient) {
+            googleClient.requestAccessToken();
+        } else {
+            alert('Google SDK chưa tải xong. Vui lòng thử lại.');
+        }
+    }
+
+    // Facebook SDK
+    window.fbAsyncInit = function() {
+        if (FACEBOOK_APP_ID.includes('YOUR_')) return;
+        FB.init({ appId: FACEBOOK_APP_ID, cookie: true, xfbml: true, version: 'v21.0' });
+    };
+    (function(d, s, id) {
+        var js, fjs = d.getElementsByTagName(s)[0];
+        if (d.getElementById(id)) return;
+        js = d.createElement(s); js.id = id; js.async = true;
+        js.src = "https://connect.facebook.net/vi_VN/sdk.js";
+        fjs.parentNode.insertBefore(js, fjs);
+    }(document, 'script', 'facebook-jssdk'));
+
+    function registerWithFacebook() {
+        if (FACEBOOK_APP_ID.includes('YOUR_')) {
+            alert('Chưa cấu hình Facebook App ID.\n\nVui lòng vào https://developers.facebook.com/apps/ để tạo App.');
+            return;
+        }
+        FB.login(function(response) {
+            if (response.authResponse && response.authResponse.accessToken) handleSocialLogin('facebook', response.authResponse.accessToken);
+        }, { scope: 'public_profile' });
+    }
+    </script>
+</body>
+</html>
+
+
+
+

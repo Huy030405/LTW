@@ -1,0 +1,209 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Thêm Sản phẩm - Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="../backend/assets/api.js"></script>
+    <script src="../backend/assets/admin-guard.js"></script>
+</head>
+<body class="bg-gray-100 font-sans text-sm">
+<div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-[#202124] text-white flex flex-col shrink-0">
+            <div class="h-16 flex items-center justify-center font-bold text-[#ffd400] text-xl border-b border-gray-700">MWG ADMIN</div>
+             <nav class="flex-1 py-4 space-y-1 overflow-y-auto">
+                <a href="admin_dashboard.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-chart-pie w-6"></i> Dashboard</a>
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Quản lý</div>
+                <a href="admin_users.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-users w-6"></i> Khách hàng</a>
+                <a href="admin_orders.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-shopping-cart w-6"></i> Đơn hàng</a>
+                <a href="admin_products.html" class="flex items-center px-6 py-3 bg-[#ffd400]/10 text-[#ffd400] border-l-4 border-[#ffd400]"><i class="fas fa-mobile-alt w-6"></i> Sản phẩm</a>
+                <a href="admin_vouchers.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-ticket-alt w-6"></i> Voucher</a>
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Cấu hình Loyalty</div>
+                <a href="admin_config_rate.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-percentage w-6"></i> Tỷ lệ tích điểm</a>
+                <a href="admin_config_tier.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-crown w-6"></i> Hạng thành viên</a>
+                 <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Báo cáo</div>
+                <a href="admin_report_loyalty.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-chart-line w-6"></i> Hiệu quả Loyalty</a>
+                <a href="admin_report_revenue.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5"><i class="fas fa-coins w-6"></i> Doanh thu</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col overflow-hidden">
+            <header class="h-16 bg-white border-b flex items-center px-8 shrink-0">
+                <a href="admin_products.html" class="mr-4 text-gray-400 hover:text-black"><i class="fas fa-arrow-left"></i></a>
+                <h1 class="text-xl font-bold text-gray-800">Thêm Sản phẩm mới</h1>
+            </header>
+
+            <div class="flex-1 overflow-y-auto p-8">
+                <div class="max-w-4xl mx-auto bg-white rounded-lg shadow-sm border p-8 grid grid-cols-2 gap-8">
+                    <div class="space-y-4">
+                        <h3 class="font-bold border-b pb-2">Thông tin cơ bản</h3>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 mb-1">Tên sản phẩm</label>
+                            <input type="text" placeholder="Ví dụ: iPhone 15 Pro Max..." class="w-full border p-2 rounded focus:ring-1 focus:ring-yellow-400 outline-none">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 mb-1">Danh mục</label>
+                                <select class="w-full border p-2 rounded outline-none"><option>Điện thoại</option><option>Laptop</option><option>Phụ kiện</option></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 mb-1">SKU</label>
+                                <input type="text" placeholder="IP15PM-BLUE" class="w-full border p-2 rounded outline-none font-mono uppercase">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 mb-1">Giá bán niêm yết</label>
+                            <div class="relative">
+                                <input type="number" class="w-full border p-2 rounded outline-none pr-10 font-bold">
+                                <span class="absolute right-3 top-2 text-gray-400">đ</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <h3 class="font-bold border-b pb-2">Cấu hình Loyalty</h3>
+                        <div class="p-4 bg-yellow-50 border border-yellow-200 rounded">
+                            <label class="block text-xs font-bold text-gray-600 mb-2">Hệ số tích điểm (Multiplier)</label>
+                            <div class="flex items-center gap-4">
+                                <input type="range" min="0" max="5" step="0.5" value="1" class="flex-1 accent-yellow-500">
+                                <span class="w-12 text-center font-bold text-yellow-700 bg-white border border-yellow-300 rounded px-2">x1.0</span>
+                            </div>
+                            <p class="text-[10px] text-gray-400 mt-2">Mặc định x1.0 có nghĩa là 2% giá trị thanh toán (sau khi trừ điểm).</p>
+                        </div>
+                        <div class="space-y-2">
+                             <div class="flex items-center gap-2">
+                                <input type="checkbox" checked class="accent-yellow-500">
+                                <span class="text-xs">Cho phép dùng điểm thanh toán</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" checked class="accent-yellow-500">
+                                <span class="text-xs">Áp dụng Voucher đổi điểm</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-span-2 pt-6 border-t flex justify-end gap-3">
+                         <button class="px-6 py-2 border rounded font-bold hover:bg-gray-50" onclick="location.href='admin_products.html'">Hủy</button>
+                         <button id="btnSave" class="px-8 py-2 bg-[#202124] text-white rounded font-bold hover:bg-black">LƯU SẢN PHẨM</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+<script>
+const nameInput = document.querySelector('input[placeholder*="iPhone"]');
+const categorySelect = document.querySelector('select');
+const skuInput = document.querySelector('input[placeholder="IP15PM-BLUE"]');
+const priceInput = document.querySelector('input[type="number"]');
+const rangeInput = document.querySelector('input[type="range"]');
+const rangeLabel = document.querySelector('.text-yellow-700.bg-white');
+const saveButton = document.getElementById('btnSave');
+
+let editingProductId = null;
+let editingCategoryId = null;
+
+const categorySlugMap = {
+    'Điện thoại': 'dien-thoai',
+    'Laptop': 'laptop',
+    'Phụ kiện': 'phu-kien'
+};
+
+rangeInput.addEventListener('input', () => { rangeLabel.textContent = 'x' + rangeInput.value; });
+
+async function loadProductIfEditing() {
+    const id = Number(new URLSearchParams(window.location.search).get('id') || 0);
+    if (!id) return;
+
+    editingProductId = id;
+    document.querySelector('h1.text-xl').textContent = 'Cập nhật sản phẩm';
+    saveButton.textContent = 'CẬP NHẬT SẢN PHẨM';
+
+    try {
+        const res = await Admin.products();
+        if (!res.success) {
+            showToast(res.message || 'Không tải được thông tin sản phẩm', 'error');
+            return;
+        }
+
+        const product = (res?.data?.products || []).find(p => Number(p.id) === id);
+        if (!product) {
+            showToast('Không tìm thấy sản phẩm cần sửa', 'error');
+            return;
+        }
+
+        nameInput.value = product.name || '';
+        skuInput.value = product.sku || '';
+        priceInput.value = Number(product.price || 0);
+        rangeInput.value = Number(product.loyalty_rate || 1);
+        rangeLabel.textContent = 'x' + rangeInput.value;
+        editingCategoryId = product.category_id || null;
+    } catch (e) {
+        showToast('Lỗi kết nối server', 'error');
+    }
+}
+
+saveButton.addEventListener('click', async () => {
+    const name = nameInput.value.trim();
+    const sku = skuInput.value.trim();
+    const price = parseInt(priceInput.value, 10) || 0;
+
+    if (!name || !sku || price <= 0) {
+        showToast('Vui long nhap ten, SKU va gia hop le', 'error');
+        return;
+    }
+
+    const payload = {
+        name,
+        sku,
+        price,
+        loyalty_rate: parseFloat(rangeInput.value) || 1.0,
+        status: 'on_sale'
+    };
+
+    const categorySlug = categorySlugMap[categorySelect.value];
+    if (editingCategoryId) {
+        payload.category_id = editingCategoryId;
+    } else if (categorySlug) {
+        payload.category_slug = categorySlug;
+    }
+
+    saveButton.disabled = true;
+    saveButton.textContent = editingProductId ? 'Đang cập nhật...' : 'Đang lưu...';
+
+    try {
+        let res;
+        if (editingProductId) {
+            payload.id = editingProductId;
+            res = await Admin.updateProduct(payload);
+        } else {
+            res = await Admin.addProduct(payload);
+        }
+
+        if (res.success) {
+            showToast(editingProductId ? 'Cập nhật sản phẩm thành công' : 'Thêm sản phẩm thành công');
+            setTimeout(() => { window.location.href = 'admin_products.html'; }, 900);
+        } else {
+            showToast(res.message || 'Không lưu được sản phẩm', 'error');
+        }
+    } catch (e) {
+        showToast('Lỗi kết nối server', 'error');
+    } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = editingProductId ? 'CẬP NHẬT SẢN PHẨM' : 'LƯU SẢN PHẨM';
+    }
+});
+
+loadProductIfEditing();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+

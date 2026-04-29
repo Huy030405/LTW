@@ -1,0 +1,126 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Điện thoại - TGDĐ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style> :root{--tgdd-yellow:#ffd400} </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800">
+    <a id="section1PortalBtn" href="/Demo-main/5. Trang phụ/index.html" style="position:fixed;right:14px;bottom:14px;z-index:9999;padding:9px 12px;background:#111;color:#ffd400;border:1px solid #ffd400;border-radius:10px;font:700 12px/1 Arial,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);">Trang phụ</a>
+<header class="bg-[var(--tgdd-yellow)] sticky top-0 z-50 shadow-md">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center gap-6">
+            <a href="home.html" class="flex items-center gap-3">
+                <div class="font-bold text-black text-xl">MWG</div>
+                <div class="font-semibold text-black/80">Thegioididong</div>
+            </a>
+            <div class="flex-1">
+                <div class="max-w-xl mx-auto relative">
+                    <form onsubmit="event.preventDefault(); const q=this.querySelector('input').value.trim(); const url=new URL(window.location); if(q){url.searchParams.set('search',q)}else{url.searchParams.delete('search')}; history.replaceState(null,'',url); loadProducts(1);">
+                        <input id="searchInput" placeholder="Bạn tìm gì..." class="w-full rounded-full px-4 py-2 pl-10 outline-none border-none shadow-sm" />
+                        <button type="submit"><i class="fas fa-search absolute left-3 top-2.5 text-gray-400"></i></button>
+                    </form>
+                </div>
+            </div>
+            <nav class="flex items-center gap-6 text-sm font-medium">
+                <a href="cart.html" class="hover:text-white flex items-center gap-1"><i class="fas fa-shopping-cart"></i> Giỏ hàng</a>
+                <a href="profile_dashboard.html" class="hover:text-white flex items-center gap-1"><i class="fas fa-user-circle"></i> Tài khoản</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-6 py-6">
+        <div class="text-sm text-gray-500 mb-4 flex items-center gap-2">
+            <a href="home.html" class="hover:text-blue-600">Trang chủ</a> 
+            <i class="fas fa-chevron-right text-xs"></i> 
+            <span class="font-bold text-gray-800">Điện thoại</span>
+        </div>
+
+        <div class="rounded-xl overflow-hidden mb-8 shadow-sm">
+            <img src="https://cdn2.cellphones.com.vn/insecure/rs:fill:1036:450/q:100/plain/https://dashboard.cellphones.com.vn/storage/iphone-17-pro-max-home-0126-v2.png" class="w-full object-cover" alt="Banner">
+        </div>
+
+        <div class="mb-6 flex flex-wrap gap-3">
+            <div class="font-bold py-2 mr-2">Bộ lọc:</div>
+            <button class="border border-gray-300 bg-white px-4 py-1.5 rounded-lg text-sm hover:border-blue-500 flex items-center gap-2">
+                Hãng: Tất cả <i class="fas fa-caret-down"></i>
+            </button>
+            <button class="border border-gray-300 bg-white px-4 py-1.5 rounded-lg text-sm hover:border-blue-500 flex items-center gap-2">
+                Giá: Tất cả <i class="fas fa-caret-down"></i>
+            </button>
+            <button class="border border-gray-300 bg-white px-4 py-1.5 rounded-lg text-sm hover:border-blue-500 flex items-center gap-2">
+                RAM / ROM <i class="fas fa-caret-down"></i>
+            </button>
+        </div>
+
+        <h2 id="listTitle" class="font-bold text-xl mb-4">Đang tải...</h2>
+        <div id="productGrid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            <div class="col-span-full text-center text-gray-400 py-8"><i class="fas fa-spinner fa-spin"></i> Đang tải sản phẩm...</div>
+        </div>
+
+        <div id="pagination" class="mt-10 flex justify-center gap-2"></div>
+    </main>
+    <script src="/Demo-main/backend/assets/api.js"></script>
+    <script>
+    let currentPage = 1;
+    // Pre-fill search input from URL
+    (function() {
+        const p = new URLSearchParams(window.location.search);
+        const s = p.get('search');
+        if (s) document.getElementById('searchInput').value = s;
+    })();
+    async function loadProducts(page) {
+        currentPage = page || 1;
+        const params = new URLSearchParams(window.location.search);
+        const category = params.get('category');
+        const search = params.get('search') || document.getElementById('searchInput').value.trim();
+        const opts = { page: currentPage, limit: 10 };
+        if (category) opts.category = category;
+        if (search) opts.search = search;
+        try {
+            const res = await Products.list(opts);
+            const grid = document.getElementById('productGrid');
+            if (res.success && res.data.products && res.data.products.length) {
+                const total = res.data.total || res.data.products.length;
+                document.getElementById('listTitle').textContent = search ? `Kết quả tìm kiếm "${search}" (${total})` : `Sản phẩm (${total} sản phẩm)`;
+                grid.innerHTML = res.data.products.map(p => {
+                    const pts = Math.floor(p.price / 100000);
+                    return `<div class="bg-white p-4 rounded-xl shadow-sm hover:shadow-xl transition border border-gray-100 group relative">
+                        <a href="product_detail.html?id=${p.id}">
+                            <div class="relative mb-3 overflow-hidden">
+                                <img src="${getProductImage(p.image_url, '300x300')}" onerror="handleProductImageError(this, '300x300')" class="w-full aspect-square object-contain group-hover:scale-105 transition duration-500">
+                            </div>
+                            <h3 class="font-bold text-sm text-gray-800 mb-1 line-clamp-2 h-10">${p.name}</h3>
+                            <div class="text-red-600 font-bold text-lg">${formatMoney(p.price)}</div>
+                            <div class="mt-3 flex items-center gap-1 bg-yellow-50 border border-yellow-100 rounded px-2 py-1 w-fit">
+                                <i class="fas fa-coins text-yellow-500 text-xs"></i>
+                                <span class="text-[10px] font-bold text-yellow-700">Tích ${pts} điểm</span>
+                            </div>
+                        </a>
+                    </div>`;
+                }).join('');
+                // Pagination
+                const totalPages = res.data.total_pages || 1;
+                let pagHtml = '';
+                if (currentPage > 1) pagHtml += `<button onclick="loadProducts(${currentPage-1})" class="px-4 py-2 border rounded hover:bg-gray-100"><i class="fas fa-chevron-left"></i></button>`;
+                for (let i = 1; i <= totalPages; i++) {
+                    pagHtml += `<button onclick="loadProducts(${i})" class="px-4 py-2 ${i===currentPage ? 'bg-[#ffd400] text-black font-bold' : 'border hover:bg-gray-100'} rounded">${i}</button>`;
+                }
+                if (currentPage < totalPages) pagHtml += `<button onclick="loadProducts(${currentPage+1})" class="px-4 py-2 border rounded hover:bg-gray-100"><i class="fas fa-chevron-right"></i></button>`;
+                document.getElementById('pagination').innerHTML = pagHtml;
+            } else {
+                document.getElementById('listTitle').textContent = search ? `Kết quả tìm kiếm "${search}" (0)` : 'Sản phẩm (0)';
+                grid.innerHTML = `<div class="col-span-full text-center text-gray-400 py-8">${search ? 'Không tìm thấy sản phẩm phù hợp với "' + search + '"' : 'Không tìm thấy sản phẩm'}</div>`;
+            }
+        } catch(e) { document.getElementById('productGrid').innerHTML = '<div class="col-span-full text-center text-red-400 py-8">Lỗi tải sản phẩm</div>'; }
+    }
+    loadProducts(1);
+    </script>
+</body>
+</html>
+
+
+
+

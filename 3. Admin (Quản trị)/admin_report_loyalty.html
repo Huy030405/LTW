@@ -1,0 +1,197 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Báo cáo Loyalty - Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="../backend/assets/api.js"></script>
+    <script src="../backend/assets/admin-guard.js"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+<div class="flex h-screen overflow-hidden">
+        <aside class="w-64 bg-[#202124] text-white flex flex-col shrink-0">
+            <div class="h-16 flex items-center justify-center font-bold text-[#ffd400] text-xl border-b border-gray-700">
+                MWG ADMIN
+            </div>
+            <nav class="flex-1 py-4 space-y-1 overflow-y-auto">
+                <a href="admin_dashboard.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-chart-pie w-6"></i> Dashboard
+                </a>
+                
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Quản lý</div>
+                <a href="admin_users.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-users w-6"></i> Khách hàng
+                </a>
+                <a href="admin_orders.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-shopping-cart w-6"></i> Đơn hàng
+                </a>
+                <a href="admin_products.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-mobile-alt w-6"></i> Sản phẩm
+                </a>
+                <a href="admin_vouchers.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-ticket-alt w-6"></i> Voucher
+                </a>
+
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Cấu hình Loyalty</div>
+                <a href="admin_config_rate.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-percentage w-6"></i> Tỷ lệ tích điểm
+                </a>
+                <a href="admin_config_tier.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-crown w-6"></i> Hạng thành viên
+                </a>
+
+                <div class="text-xs font-bold text-gray-500 uppercase px-6 pt-4 pb-2">Báo cáo</div>
+                <a href="admin_report_loyalty.html" class="flex items-center px-6 py-3 bg-[#ffd400]/10 text-[#ffd400] border-l-4 border-[#ffd400]">
+                    <i class="fas fa-chart-line w-6"></i> Hiệu quả Loyalty
+                </a>
+                <a href="admin_report_revenue.html" class="flex items-center px-6 py-3 text-gray-400 hover:text-white hover:bg-white/5">
+                    <i class="fas fa-coins w-6"></i> Doanh thu
+                </a>
+            </nav>
+            <div class="p-4 border-t border-gray-700 bg-black/20 text-center">
+                <a href="../5. Trang phụ/index.html" class="text-xs text-gray-500 hover:text-[#ffd400]">
+                    <i class="fas fa-arrow-left mr-1"></i> Sitemap
+                </a>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col p-8 overflow-y-auto bg-white">
+            <h1 class="text-2xl font-bold text-gray-800 mb-6">Báo cáo Hiệu quả Chương trình Tích điểm</h1>
+
+            <div class="bg-white p-4 rounded shadow-sm mb-6 flex gap-4 items-center">
+                <span class="font-bold text-sm text-gray-600">Thời gian:</span>
+                <select id="loyaltyPeriod" class="border rounded p-2 text-sm">
+                    <option value="30d">30 ngày qua</option>
+                    <option value="month">Tháng này</option>
+                    <option value="year">Năm nay</option>
+                </select>
+                <button id="btnLoyaltyReport" class="bg-[#ffd400] text-black px-4 py-2 rounded text-sm font-bold">Xem báo cáo</button>
+            </div>
+            <div id="loyaltyReportMsg" class="hidden mb-4 p-3 rounded text-sm"></div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white p-6 rounded shadow-sm">
+                    <div class="text-gray-500 text-sm">Tổng điểm đã cấp (Issuance)</div>
+                    <div id="totalEarnedPoints" class="text-3xl font-bold text-green-600 mt-2">0</div>
+                    <div class="text-xs text-gray-400 mt-1">~ 1.25 Tỷ VNĐ giá trị</div>
+                </div>
+                <div class="bg-white p-6 rounded shadow-sm">
+                    <div class="text-gray-500 text-sm">Tổng điểm đã tiêu (Redemption)</div>
+                    <div id="totalRedeemedPoints" class="text-3xl font-bold text-red-600 mt-2">0</div>
+                    <div class="text-xs text-gray-400 mt-1">~ 850 Triệu VNĐ quy đổi</div>
+                </div>
+                <div class="bg-white p-6 rounded shadow-sm border border-blue-200 bg-blue-50">
+                    <div class="text-blue-800 text-sm font-bold">Tỷ lệ đổi điểm (Redemption Rate)</div>
+                    <div id="redemptionRate" class="text-3xl font-bold text-blue-600 mt-2">0%</div>
+                    <div id="loyaltyLevel" class="text-xs text-blue-500 mt-1">Mức độ tương tác: THẤP</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded shadow-sm p-6">
+                <h3 class="font-bold text-gray-700 mb-4">Top khách hàng tiêu điểm nhiều nhất</h3>
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-gray-100">
+                        <tr>
+                            <th class="p-3">Khách hàng</th>
+                            <th class="p-3 text-right">Điểm đã tích</th>
+                            <th class="p-3 text-right">Chi tiêu năm</th>
+                            <th class="p-3 text-center">Hạng</th>
+                        </tr>
+                    </thead>
+                    <tbody id="topUsersBody" class="divide-y">
+                        <tr>
+                            <td colspan="4" class="p-3 text-center text-gray-500">Đang tải dữ liệu...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+<script>
+const periodSelect = document.getElementById('loyaltyPeriod');
+const btnReport = document.getElementById('btnLoyaltyReport');
+const topUsersBody = document.getElementById('topUsersBody');
+const loyaltyReportMsg = document.getElementById('loyaltyReportMsg');
+
+function showLoyaltyMsg(message, isError = false) {
+    loyaltyReportMsg.className = `mb-4 p-3 rounded text-sm ${isError ? 'bg-red-50 border border-red-200 text-red-600' : 'bg-blue-50 border border-blue-200 text-blue-700'}`;
+    loyaltyReportMsg.textContent = message;
+}
+
+function dateRangeForPeriod(period) {
+    const now = new Date();
+    const to = now.toISOString().slice(0, 10);
+    let fromDate = new Date(now);
+    if (period === 'month') {
+        fromDate = new Date(now.getFullYear(), now.getMonth(), 1);
+    } else if (period === 'year') {
+        fromDate = new Date(now.getFullYear(), 0, 1);
+    } else {
+        fromDate.setDate(fromDate.getDate() - 30);
+    }
+    const from = fromDate.toISOString().slice(0, 10);
+    return { from, to };
+}
+
+function tierClass(tierName) {
+    const t = String(tierName || '').toLowerCase();
+    if (t === 'diamond') return 'bg-blue-100 text-blue-800';
+    if (t === 'gold') return 'bg-yellow-100 text-yellow-800';
+    return 'bg-gray-100 text-gray-800';
+}
+
+async function loadReport() {
+    topUsersBody.innerHTML = '<tr><td colspan="4" class="p-3 text-center text-gray-500">Đang tải dữ liệu...</td></tr>';
+    try {
+        const range = dateRangeForPeriod(periodSelect.value);
+        const res = await Admin.reports({ type: 'loyalty', from: range.from, to: range.to });
+        if (!res.success || !res.data) {
+            topUsersBody.innerHTML = `<tr><td colspan="4" class="p-3 text-center text-red-500">${res.message || 'Không tải được báo cáo loyalty'}</td></tr>`;
+            return;
+        }
+
+        showLoyaltyMsg(`Kỳ báo cáo: ${range.from} đến ${range.to}`);
+        const d = res.data;
+
+        const txStats = Array.isArray(d.transaction_stats) ? d.transaction_stats : [];
+        const earned = Number(txStats.find(t => t.transaction_type === 'earn')?.total_points || 0);
+        const redeemed = Number(txStats.find(t => t.transaction_type === 'redeem')?.total_points || 0);
+        const rate = earned > 0 ? Math.round((redeemed / earned) * 100) : 0;
+
+        document.getElementById('totalEarnedPoints').textContent = formatPoints(earned);
+        document.getElementById('totalRedeemedPoints').textContent = formatPoints(redeemed);
+        document.getElementById('redemptionRate').textContent = `${rate}%`;
+        document.getElementById('loyaltyLevel').textContent = `Mức độ tương tác: ${rate >= 60 ? 'CAO' : rate >= 30 ? 'TRUNG BÌNH' : 'THẤP'}`;
+
+        const topUsers = Array.isArray(d.top_users) ? d.top_users : [];
+        topUsersBody.innerHTML = '';
+        if (!topUsers.length) {
+            topUsersBody.innerHTML = '<tr><td colspan="4" class="p-3 text-center text-gray-500">Không có dữ liệu top khách hàng</td></tr>';
+            return;
+        }
+
+        topUsers.forEach(u => {
+            topUsersBody.innerHTML += `<tr>
+                <td class="p-3 font-bold">${u.full_name || ''}</td>
+                <td class="p-3 text-right text-green-600 font-bold">+ ${formatPoints(u.total_points_earned || 0)}</td>
+                <td class="p-3 text-right">${formatMoney(u.year_spending || 0)}</td>
+                <td class="p-3 text-center"><span class="${tierClass(u.tier_name)} px-2 rounded text-xs">${String(u.tier_name || 'Silver').toUpperCase()}</span></td>
+            </tr>`;
+        });
+    } catch(e) {
+        console.error(e);
+        topUsersBody.innerHTML = '<tr><td colspan="4" class="p-3 text-center text-red-500">Lỗi kết nối server</td></tr>';
+    }
+}
+if (btnReport) btnReport.addEventListener('click', loadReport);
+loadReport();
+</script>
+</body>
+</html>
+
+
+
+
+
+
